@@ -1,6 +1,6 @@
 # Ticketing Frontend
 
-پایهٔ فرانت‌اند سامانهٔ تیکتینگ با JavaScript، React، Vite و Tailwind CSS. رابط به‌صورت پیش‌فرض فارسی و راست‌چین است و از فونت محلی Yekan Bakh FaNum استفاده می‌کند.
+فرانت‌اند سامانهٔ تیکتینگ با JavaScript، React، Vite و Tailwind CSS. رابط فارسی و راست‌چین و با فونت محلی Yekan Bakh FaNum است. فاز اول ورود چهار نقش، پنل اولیه، بازیابی نشست و تغییر رمز را با API واقعی فراهم می‌کند.
 
 ## اجرای محلی
 
@@ -12,6 +12,25 @@ npm run dev
 ```
 
 برای بررسی کد از `npm run lint` و برای ساخت خروجی انتشار از `npm run build` استفاده کنید. دستور `npm run preview` خروجی ساخته‌شده را به‌صورت محلی نمایش می‌دهد.
+
+Vite مسیرهای `/api/`، `/admin/` و `/static/` را به Django روی `http://127.0.0.1:8000` می‌فرستد. برای اتصال به آدرس دیگری، قبل از اجرای Vite متغیر `TICKETING_API_TARGET` را تنظیم کنید. اگر کل پشته با Compose روی پورت ۸۰۸۰ اجراست، می‌توانید همین origin را به‌عنوان مقصد Vite بدهید.
+
+```powershell
+$env:TICKETING_API_TARGET = 'http://127.0.0.1:8080'
+npm run dev
+```
+
+## اجرای یکپارچه و تست
+
+راهنمای اصلی Compose و ایجاد حساب‌های نمونه در `README.md` مخزن مجاور `../Ticketing-Backend` است. Compose، Vite build را پشت Nginx و کنار API واقعی ارائه می‌کند.
+
+```powershell
+npm run test:unit
+npx playwright install chromium
+npm run test:e2e
+```
+
+تست مرورگر صفحهٔ عمومی بدون seed اجرا می‌شود. برای تست جریان ورود، ابتدا حساب‌های آزمایشی را در بک‌اند seed کنید و رمز آن‌ها را با متغیر `TICKETING_DEMO_PASSWORD` به Playwright بدهید. برای تست مسیر مدیر، حساب `demo-admin` را بسازید و رمز آن را جداگانه در `TICKETING_E2E_ADMIN_PASSWORD` تنظیم کنید. متغیر `TICKETING_TEST_URL` امکان اجرای تست مستقیماً روی Compose را فراهم می‌کند. برای استفاده از Chrome موجود نیز می‌توان `TICKETING_BROWSER_CHANNEL=chrome` را تنظیم کرد.
 
 ## نصب مهارت‌های پروژه
 
