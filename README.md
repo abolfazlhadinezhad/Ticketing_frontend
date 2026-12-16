@@ -1,6 +1,6 @@
 # Ticketing Frontend
 
-فرانت‌اند سامانهٔ تیکتینگ با JavaScript، React، Vite و Tailwind CSS. رابط فارسی و راست‌چین و با فونت محلی Yekan Bakh FaNum است. فاز اول ورود چهار نقش، پنل اولیه، بازیابی نشست و تغییر رمز را با API واقعی فراهم می‌کند.
+فرانت‌اند سامانهٔ تیکتینگ با JavaScript، React، Vite و Tailwind CSS. رابط فارسی و راست‌چین و با فونت محلی Yekan Bakh FaNum است. فاز اول ورود دانشجو، پشتیبان و مدیر سامانه، پنل‌های اولیه، بازیابی نشست و تغییر رمز را با API واقعی فراهم می‌کند.
 
 ## اجرای محلی
 
@@ -30,7 +30,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-تست مرورگر صفحهٔ عمومی بدون seed اجرا می‌شود. برای تست جریان ورود، ابتدا حساب‌های آزمایشی را در بک‌اند seed کنید و رمز آن‌ها را با متغیر `TICKETING_DEMO_PASSWORD` به Playwright بدهید. برای تست مسیر مدیر، حساب `demo-admin` را بسازید و رمز آن را جداگانه در `TICKETING_E2E_ADMIN_PASSWORD` تنظیم کنید. متغیر `TICKETING_TEST_URL` امکان اجرای تست مستقیماً روی Compose را فراهم می‌کند. برای استفاده از Chrome موجود نیز می‌توان `TICKETING_BROWSER_CHANNEL=chrome` را تنظیم کرد.
+تست مرورگر صفحهٔ عمومی و بررسی سه گزینهٔ ورود بدون seed اجرا می‌شوند. برای تست جریان ورود، ابتدا حساب‌های آزمایشی را در بک‌اند seed کنید و رمز دانشجو و پشتیبان نمونه را با متغیر `TICKETING_DEMO_PASSWORD` به Playwright بدهید. برای تست مسیر مدیر، رمز حساب `demo-admin` را در `TICKETING_E2E_ADMIN_PASSWORD` تنظیم کنید. متغیر `TICKETING_TEST_URL` امکان اجرای تست مستقیماً روی Compose را فراهم می‌کند. برای استفاده از Chrome موجود نیز می‌توان `TICKETING_BROWSER_CHANNEL=chrome` را تنظیم کرد.
 
 ## نصب مهارت‌های پروژه
 
