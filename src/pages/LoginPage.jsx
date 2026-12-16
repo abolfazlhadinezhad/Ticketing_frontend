@@ -4,20 +4,19 @@ import Button from '../components/ui/Button.jsx'
 import TextField from '../components/ui/TextField.jsx'
 import StatusMessage from '../components/ui/StatusMessage.jsx'
 import { authErrorMessage } from '../features/auth/messages.js'
-import { normalizeIdentifier, roleOptions } from '../features/auth/roles.js'
+import { normalizeIdentifier, publicLoginRoles } from '../features/auth/roles.js'
 import { useSession } from '../features/auth/use-session.js'
 import { signIn, startSession } from '../services/auth-session.js'
 
 export default function LoginPage() {
   const session = useSession()
   const { state } = useLocation()
-  const [role, setRole] = useState(roleOptions[0])
+  const [role, setRole] = useState(publicLoginRoles[0])
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState({})
-  const usesInitialNationalId = role.value !== 'ADMIN'
 
   if (session.status === 'authenticated') {
     const from = state?.from
@@ -81,8 +80,8 @@ export default function LoginPage() {
             <form noValidate onSubmit={submit} className="space-y-5">
               <fieldset disabled={busy}>
                 <legend className="sr-only">نوع حساب</legend>
-                <div className="grid grid-cols-3 gap-2">
-                  {roleOptions.map((option) => (
+                <div className="grid grid-cols-2 gap-2">
+                  {publicLoginRoles.map((option) => (
                     <label className="block cursor-pointer" key={option.value}>
                       <input className="peer sr-only" type="radio" name="login_type" value={option.value}
                         checked={role.value === option.value} onChange={() => chooseRole(option)} />
@@ -102,7 +101,7 @@ export default function LoginPage() {
                   onChange={(event) => setPassword(event.target.value)} error={errors.password}
                   type={showPassword ? 'text' : 'password'} autoComplete="current-password"
                   dir="ltr" required maxLength={128} disabled={busy}
-                  hint={usesInitialNationalId ? 'رمز اولیه کد ملی با ارقام لاتین است.' : undefined} />
+                  hint="رمز اولیه کد ملی با ارقام لاتین است." />
                 <button type="button" className="mt-1 min-h-11 cursor-pointer rounded-sm text-sm font-bold text-campus"
                   onClick={() => setShowPassword((value) => !value)} aria-pressed={showPassword}>
                   نمایش رمز عبور

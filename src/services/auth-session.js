@@ -120,3 +120,7 @@ export function changePassword(credentials) {
     clearSession()
   }))
 }
+
+export function checkAdminAccess(signal) {
+  return withAccess((token) => apiRequest('auth/admin-access/', { access: token, signal }))
+}

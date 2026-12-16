@@ -3,16 +3,17 @@ import process from 'node:process'
 
 const demoPassword = process.env.TICKETING_DEMO_PASSWORD
 const adminPassword = process.env.TICKETING_E2E_ADMIN_PASSWORD
+const adminEntry = process.env.TICKETING_E2E_ADMIN_ENTRY
 
-test('mobile sign-in shows exactly three roles with their own credential fields', async ({ page }) => {
+test('mobile sign-in shows exactly two public roles with their own credential fields', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/login')
   const roles = [
     { name: 'دانشجو', label: 'شماره دانشجویی', field: 'student_id' },
     { name: 'پشتیبان', label: 'شناسه پشتیبان', field: 'supporter_code' },
-    { name: 'مدیر سامانه', label: 'نام کاربری', field: 'username' },
   ]
   await expect(page.getByRole('radio')).toHaveCount(roles.length)
+  await expect(page.getByText('مدیر سامانه')).toHaveCount(0)
   for (const role of roles) {
     await page.getByRole('radio', { name: role.name, exact: true }).press('Space')
     await expect(page.getByRole('textbox', { name: role.label })).toHaveAttribute('name', role.field)
@@ -21,6 +22,16 @@ test('mobile sign-in shows exactly three roles with their own credential fields'
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
+
+async function expectAdminDenied(page, authenticated) {
+  const response = await page.goto('/app/admin/analytics')
+  if (response.status() === 403 || authenticated) {
+    await expect(page.getByText('حساب شما به این بخش دسترسی ندارد.')).toBeVisible()
+  } else {
+    await expect(page).toHaveURL(/\/login$/)
+  }
+  await expect(page.getByRole('heading', { name: 'داشبورد مدیریت' })).toHaveCount(0)
+}
 
 test.describe('university sign-in against the backend', () => {
   test.skip(!demoPassword, 'Seed the development accounts and set TICKETING_DEMO_PASSWORD.')
@@ -35,8 +46,7 @@ test.describe('university sign-in against the backend', () => {
     const refresh = (await page.context().cookies()).find(({ name }) => name === 'ticketing_refresh')
     expect(refresh).toMatchObject({ httpOnly: true, sameSite: 'Lax', path: '/api/v1/auth/' })
     await expect(page.getByRole('navigation', { name: 'پنل کاربری' }).getByText('داشبورد مدیریت')).toHaveCount(0)
-    await page.goto('/app/admin/analytics')
-    await expect(page.getByRole('alert')).toContainText('حساب شما به این بخش دسترسی ندارد')
+    await expectAdminDenied(page, true)
   })
 
   test('supporter signs in with a roster code and can refresh and log out', async ({ page }) => {
@@ -70,21 +80,39 @@ test.describe('university sign-in against the backend', () => {
     await expect(page).toHaveURL(/\/login$/)
   })
 
-  test('guest is redirected from a protected destination', async ({ page }) => {
-    await page.goto('/app/admin/analytics')
-    await expect(page).toHaveURL(/\/login$/)
+  test('guest cannot open the protected administrator destination', async ({ page }) => {
+    await expectAdminDenied(page, false)
   })
 
-  test('administrator returns to their protected destination', async ({ page }) => {
-    test.skip(!adminPassword, 'Set TICKETING_E2E_ADMIN_PASSWORD for demo-admin.')
-    await page.goto('/app/admin/analytics')
-    await expect(page).toHaveURL(/\/login$/)
-    await page.getByRole('radio', { name: 'مدیر سامانه', exact: true }).press('Space')
-    await page.getByRole('textbox', { name: 'نام کاربری' }).fill('demo-admin')
-    await page.getByLabel('رمز عبور', { exact: true }).fill(adminPassword)
-    await page.getByRole('button', { name: 'ورود به حساب' }).click()
-    await expect(page).toHaveURL(/\/app\/admin\/analytics$/)
+  test('administrator signs in through the private entry and logs out of both consoles', async ({ page }) => {
+    test.skip(!adminPassword || !adminEntry, 'Configure the private integration inputs.')
+    await expectAdminDenied(page, false)
+    try {
+      const response = await page.goto(adminEntry)
+      expect(response.status()).toBe(200)
+      expect(response.headers()['referrer-policy']).toBe('no-referrer')
+      await expect(page.getByRole('heading', { name: 'ورود مدیر کل سامانه' })).toBeVisible()
+      await expect(page.getByRole('radio')).toHaveCount(0)
+      await page.getByRole('textbox', { name: 'نام کاربری' }).fill('demo-admin')
+      const password = page.getByLabel('رمز عبور', { exact: true })
+      await password.fill(adminPassword)
+      await page.getByRole('button', { name: 'نمایش', exact: true }).click()
+      await expect(password).toHaveAttribute('type', 'text')
+      await page.getByRole('button', { name: 'پنهان', exact: true }).click()
+      await expect(password).toHaveAttribute('type', 'password')
+      await page.getByRole('button', { name: 'ورود به پنل مدیریت' }).click()
+      await expect(page).toHaveURL(/\/app\/admin\/analytics$/)
+    } catch {
+      await page.close()
+      throw new Error('Private administrator entry did not complete successfully.')
+    }
     await expect(page.getByRole('heading', { name: 'داشبورد مدیریت' })).toBeVisible()
+    const native = await page.request.get('/admin/')
+    expect(native.status()).toBe(200)
+    await page.getByRole('button', { name: 'خروج', exact: true }).click()
+    await expect(page).toHaveURL(/\/login$/)
+    expect((await page.request.get('/admin/')).status()).toBe(404)
+    await expectAdminDenied(page, false)
   })
 
   test('supporter receives the supporter workspace', async ({ page }) => {
@@ -94,8 +122,7 @@ test.describe('university sign-in against the backend', () => {
     await page.getByLabel('رمز عبور', { exact: true }).fill(demoPassword)
     await page.getByRole('button', { name: 'ورود به حساب' }).click()
     await expect(page.getByRole('heading', { name: 'پنل پشتیبان' })).toBeVisible()
-    await page.goto('/app/admin/analytics')
-    await expect(page.getByRole('alert')).toContainText('حساب شما به این بخش دسترسی ندارد')
+    await expectAdminDenied(page, true)
   })
 
   test('supporter can change password and must sign in again', async ({ page }) => {
