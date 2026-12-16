@@ -18,10 +18,46 @@
 
 @theme {
   --font-sans: "Yekan Bakh FaNum", Tahoma, sans-serif;
+  --color-paper: #f6f7f4;
+  --color-surface: #ffffff;
+  --color-ink: #172923;
+  --color-muted: #52635b;
+  --color-line: #d7dfd8;
+  --color-campus: #174e42;
+  --color-campus-deep: #103c34;
+  --color-copper: #f6cf99;
+  --color-alert: #a12533;
 }
 
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-950;
+    @apply bg-paper text-ink antialiased;
   }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+.campus-pattern {
+  background-color: var(--color-campus-deep);
+  background-image:
+    radial-gradient(circle at 20% 12%, #39837260, transparent 56%),
+    linear-gradient(#ffffff0c 1px, transparent 1px),
+    linear-gradient(90deg, #ffffff0c 1px, transparent 1px);
+  background-size: auto, 32px 32px, 32px 32px;
+}
+
+.campus-pattern::after {
+  position: absolute;
+  inset-inline-end: -4rem;
+  bottom: -9rem;
+  width: 24rem;
+  height: 24rem;
+  border: 1px solid #f6cf9950;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2.5rem #ffffff08, 0 0 0 5rem #ffffff06;
+  content: "";
+  pointer-events: none;
 }

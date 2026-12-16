@@ -5,10 +5,14 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import globals from 'globals'
 
 export default defineConfig([
-  globalIgnores(['dist', '.agents/skills']),
+  globalIgnores(['dist', '.agents/skills', 'test-results', 'playwright-report']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [js.configs.recommended],
+  },
+  {
+    files: ['tests/**/*.js'],
+    languageOptions: { globals: globals.browser },
   },
   {
     files: ['src/**/*.{js,jsx}'],
