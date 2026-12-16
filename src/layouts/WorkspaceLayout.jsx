@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import StatusMessage from '../components/ui/StatusMessage.jsx'
 import { authErrorMessage } from '../features/auth/messages.js'
 import { roleOptions } from '../features/auth/roles.js'
 import { useSession } from '../features/auth/use-session.js'
 import { signOut } from '../services/auth-session.js'
+import { useTicketQuery } from '../features/tickets/data.js'
 
 const navigationClass = 'inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-muted hover:bg-paper aria-[current=page]:bg-campus/10 aria-[current=page]:font-bold aria-[current=page]:text-campus'
 
@@ -13,6 +14,17 @@ export default function WorkspaceLayout() {
   const navigate = useNavigate()
   const [logoutBusy, setLogoutBusy] = useState(false)
   const [logoutError, setLogoutError] = useState('')
+  const [notificationRevision, setNotificationRevision] = useState(0)
+  const notification = useTicketQuery(user ? 'notifications/unread-count/' : null, { revision: notificationRevision })
+  useEffect(() => {
+    function refresh() { setNotificationRevision((revision) => revision + 1) }
+    const timer = setInterval(refresh, 30000)
+    window.addEventListener('ticket-notifications-read', refresh)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('ticket-notifications-read', refresh)
+    }
+  }, [])
 
   async function logout() {
     setLogoutBusy(true)
@@ -48,6 +60,10 @@ export default function WorkspaceLayout() {
       <div className="mx-auto grid max-w-6xl gap-5 px-5 py-8 sm:px-8 md:grid-cols-[13rem_1fr]">
         <nav className="flex h-fit flex-wrap gap-1 rounded-2xl border border-line bg-surface p-3 md:flex-col" aria-label="پنل کاربری">
           <NavLink to="/app" end className={navigationClass}>نمای کلی</NavLink>
+          <NavLink to="/app/notifications" className={navigationClass}>
+            اعلان‌ها {notification.data?.unread_count > 0 && <span className="ms-2 rounded-full bg-campus px-2 py-0.5 text-xs text-surface">{notification.data.unread_count.toLocaleString('fa-IR')}</span>}
+          </NavLink>
+          {user.role === 'SUPPORTER' && <NavLink to="/app/saved-replies" className={navigationClass}>پاسخ‌های آماده</NavLink>}
           <NavLink to="/app/tickets" end className={navigationClass}>{user.role === 'STUDENT' ? 'تیکت‌های من' : 'صندوق تیکت‌ها'}</NavLink>
           {user.capabilities.can_create_ticket && <NavLink to="/app/tickets/new" className={navigationClass}>ثبت تیکت جدید</NavLink>}
           <NavLink to="/app/profile/password" className={navigationClass}>تغییر رمز عبور</NavLink>

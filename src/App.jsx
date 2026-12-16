@@ -9,6 +9,8 @@ import FaqDetailPage from './pages/FaqDetailPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import PasswordPage from './pages/PasswordPage.jsx'
+import NotificationsPage from './pages/NotificationsPage.jsx'
+import SavedRepliesPage from './pages/SavedRepliesPage.jsx'
 import TicketDetailPage from './pages/TicketDetailPage.jsx'
 import TicketListPage from './pages/TicketListPage.jsx'
 import TicketNewPage from './pages/TicketNewPage.jsx'
@@ -38,6 +40,8 @@ export default function App() {
           <Route path="app" element={<WorkspaceLayout />}>
             <Route index element={<WorkspacePage />} />
             <Route path="profile/password" element={<PasswordPage />} />
+            <Route path="notifications" element={<NotificationsPage />} />
+            <Route path="saved-replies" element={<SavedRepliesPage />} />
             <Route path="tickets" element={<TicketListPage />} />
             <Route path="tickets/new" element={<TicketNewPage />} />
             <Route path="tickets/:ticketId" element={<TicketDetailPage />} />
