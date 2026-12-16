@@ -107,6 +107,14 @@ test.describe('university sign-in against the backend', () => {
       throw new Error('Private administrator entry did not complete successfully.')
     }
     await expect(page.getByRole('heading', { name: 'داشبورد مدیریت' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'توزیع وضعیت تیکت‌ها' })).toBeVisible()
+    await page.getByRole('button', { name: 'هفت روز اخیر' }).click()
+    await expect(page.getByRole('button', { name: 'هفت روز اخیر' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('heading', { name: 'بازخورد دانشجویان' })).toBeVisible()
+    for (const width of [390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    }
     const native = await page.request.get('/admin/')
     expect(native.status()).toBe(200)
     await page.getByRole('button', { name: 'خروج', exact: true }).click()
