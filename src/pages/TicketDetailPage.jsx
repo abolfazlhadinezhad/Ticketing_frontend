@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import StatusMessage from '../components/ui/StatusMessage.jsx'
+import Toast from '../components/ui/Toast.jsx'
 import { cardClass, dateFormat, useTicketQuery } from '../features/tickets/data.js'
 import TicketActions from '../features/tickets/TicketActions.jsx'
 import TicketConversation from '../features/tickets/TicketConversation.jsx'
@@ -25,7 +25,7 @@ function TicketDetail({ id }) {
   const ticket = query.data
   return <div className="space-y-5">
     <Link to="/app/tickets" className="inline-flex min-h-11 items-center text-sm font-bold text-campus underline">بازگشت به تیکت‌ها</Link>
-    {notice && <StatusMessage>{notice}</StatusMessage>}
+    {notice && <Toast message={notice} dismiss={() => setNotice('')} />}
     {ticket ? <>
       <header className={cardClass + ' space-y-3'}>
         <div className="flex flex-wrap justify-between gap-2"><bdi className="text-sm font-bold text-campus">{ticket.ticket_number}</bdi><TicketBadges ticket={ticket} /></div>

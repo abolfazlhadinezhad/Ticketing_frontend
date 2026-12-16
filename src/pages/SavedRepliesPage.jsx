@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate } from 'react-router'
 import Button from '../components/ui/Button.jsx'
 import StatusMessage from '../components/ui/StatusMessage.jsx'
+import Toast from '../components/ui/Toast.jsx'
 import { useSession } from '../features/auth/use-session.js'
 import Pagination from '../features/faq/Pagination.jsx'
 import { cardClass, fieldClass, ticketError, useTicketQuery } from '../features/tickets/data.js'
@@ -43,7 +44,7 @@ function ReplyManager() {
       <Button onClick={() => setDraft(empty)}>پاسخ آمادهٔ جدید</Button>
     </header>
     {error && <StatusMessage error>{error}</StatusMessage>}
-    {notice && <StatusMessage>{notice}</StatusMessage>}
+    {notice && <Toast message={notice} dismiss={() => setNotice('')} />}
     {draft && <form className={cardClass + ' space-y-3'} onSubmit={(event) => { event.preventDefault(); save(draft.id ? 'PATCH' : 'POST', draft) }}>
       {Object.entries({ title: 'عنوان', category: 'دسته', body: 'متن پاسخ آماده' }).map(([key, title]) =>
         <label key={key} className="block text-sm font-bold">{title}
