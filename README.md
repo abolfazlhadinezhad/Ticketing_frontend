@@ -12,3 +12,11 @@ npm run dev
 ```
 
 برای بررسی کد از `npm run lint` و برای ساخت خروجی انتشار از `npm run build` استفاده کنید. دستور `npm run preview` خروجی ساخته‌شده را به‌صورت محلی نمایش می‌دهد.
+
+## نصب مهارت‌های پروژه
+
+برای نصب نسخه‌های ثبت‌شدهٔ UI/UX Pro Max، Frontend Design و Taste Skill در `.agents/skills/`، دستور زیر را از ریشهٔ مخزن اجرا کنید.
+
+```sh
+npx --yes skills install --agent codex --frozen-lockfile
+```
