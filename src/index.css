@@ -61,3 +61,13 @@
   content: "";
   pointer-events: none;
 }
+
+.analytics-meter::-webkit-meter-bar {
+  border: 0;
+  background: var(--color-paper);
+}
+
+.analytics-meter::-webkit-meter-optimum-value,
+.analytics-meter::-moz-meter-bar {
+  background: var(--color-campus);
+}

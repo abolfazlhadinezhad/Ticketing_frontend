@@ -4,6 +4,7 @@ import { RequireAdministrator, RequireSession } from './features/auth/RouteGuard
 import PublicLayout from './layouts/PublicLayout.jsx'
 import WorkspaceLayout from './layouts/WorkspaceLayout.jsx'
 import AdminPage from './pages/AdminPage.jsx'
+import AuditPage from './pages/AuditPage.jsx'
 import FaqArchivePage from './pages/FaqArchivePage.jsx'
 import FaqDetailPage from './pages/FaqDetailPage.jsx'
 import HomePage from './pages/HomePage.jsx'
@@ -47,6 +48,7 @@ export default function App() {
             <Route path="tickets/:ticketId" element={<TicketDetailPage />} />
             <Route element={<RequireAdministrator />}>
               <Route path="admin/analytics" element={<AdminPage />} />
+              <Route path="admin/audit" element={<AuditPage />} />
             </Route>
           </Route>
         </Route>

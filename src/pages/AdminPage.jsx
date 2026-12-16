@@ -1,13 +1,17 @@
 import { Link } from 'react-router'
 import { primaryButtonClass } from '../components/ui/Button.jsx'
+import AnalyticsDashboard from '../features/analytics/AnalyticsDashboard.jsx'
 
 export default function AdminPage() {
   return (
+    <div className="space-y-5">
     <section className="rounded-3xl border border-line bg-surface p-6 sm:p-9">
       <h1 className="text-3xl font-bold">داشبورد مدیریت</h1>
       <div className="mt-6 flex flex-wrap gap-3">
         <Link className={primaryButtonClass} to="/app/tickets">مشاهدهٔ همهٔ تیکت‌ها</Link>
         <a className={primaryButtonClass} href="/admin/">مدیریت سامانه</a>
+        <Link className={primaryButtonClass} to="/app/admin/audit">گزارش عملیات مدیریتی</Link>
+        <a className={primaryButtonClass} href="/admin/tickets/savedreply/">مدیریت پاسخ‌های مشترک</a>
       </div>
       <nav className="mt-5 grid gap-2 sm:grid-cols-2" aria-label="مدیریت ساختار دانشگاه">
         {Object.entries({
@@ -17,5 +21,7 @@ export default function AdminPage() {
           href={'/admin/directory/' + model + '/'}>{label}</a>)}
       </nav>
     </section>
+    <AnalyticsDashboard />
+    </div>
   )
 }
