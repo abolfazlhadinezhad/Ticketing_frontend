@@ -41,7 +41,7 @@ function uploadRequest(url, method, headers, body, signal, onProgress) {
   })
 }
 
-export async function apiRequest(path, { method = 'GET', body, access, csrf, signal, onUploadProgress } = {}) {
+export async function apiRequest(path, { method = 'GET', body, access, csrf, signal, onUploadProgress, responseType } = {}) {
   const headers = { Accept: 'application/json' }
   if (access) headers.Authorization = `Bearer ${access}`
   if (csrf) headers['X-CSRFToken'] = csrf
@@ -67,6 +67,7 @@ export async function apiRequest(path, { method = 'GET', body, access, csrf, sig
   }
 
   if (response.status === 204) return null
+  if (response.ok && responseType === 'blob') return response.blob()
   const json = response.headers.get('Content-Type')?.includes('application/json')
   const payload = json ? await response.json().catch(() => null) : null
   if (!response.ok) throw new ApiError(response.status, payload, response.headers.get('Retry-After'))

@@ -48,6 +48,8 @@ export default function WorkspaceLayout() {
       <div className="mx-auto grid max-w-6xl gap-5 px-5 py-8 sm:px-8 md:grid-cols-[13rem_1fr]">
         <nav className="flex h-fit flex-wrap gap-1 rounded-2xl border border-line bg-surface p-3 md:flex-col" aria-label="پنل کاربری">
           <NavLink to="/app" end className={navigationClass}>نمای کلی</NavLink>
+          <NavLink to="/app/tickets" end className={navigationClass}>{user.role === 'STUDENT' ? 'تیکت‌های من' : 'صندوق تیکت‌ها'}</NavLink>
+          {user.capabilities.can_create_ticket && <NavLink to="/app/tickets/new" className={navigationClass}>ثبت تیکت جدید</NavLink>}
           <NavLink to="/app/profile/password" className={navigationClass}>تغییر رمز عبور</NavLink>
           {user.capabilities.can_view_admin_dashboard &&
             <NavLink to="/app/admin/analytics" className={navigationClass}>داشبورد مدیریت</NavLink>}

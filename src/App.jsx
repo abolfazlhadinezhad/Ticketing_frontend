@@ -9,6 +9,9 @@ import FaqDetailPage from './pages/FaqDetailPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import PasswordPage from './pages/PasswordPage.jsx'
+import TicketDetailPage from './pages/TicketDetailPage.jsx'
+import TicketListPage from './pages/TicketListPage.jsx'
+import TicketNewPage from './pages/TicketNewPage.jsx'
 import WorkspacePage from './pages/WorkspacePage.jsx'
 import { startSession } from './services/auth-session.js'
 
@@ -35,6 +38,9 @@ export default function App() {
           <Route path="app" element={<WorkspaceLayout />}>
             <Route index element={<WorkspacePage />} />
             <Route path="profile/password" element={<PasswordPage />} />
+            <Route path="tickets" element={<TicketListPage />} />
+            <Route path="tickets/new" element={<TicketNewPage />} />
+            <Route path="tickets/:ticketId" element={<TicketDetailPage />} />
             <Route element={<RequireAdministrator />}>
               <Route path="admin/analytics" element={<AdminPage />} />
             </Route>

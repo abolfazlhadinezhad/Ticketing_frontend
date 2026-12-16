@@ -1,0 +1,47 @@
+import { useState } from 'react'
+import { Link, useLocation, useParams } from 'react-router'
+import StatusMessage from '../components/ui/StatusMessage.jsx'
+import { cardClass, dateFormat, useTicketQuery } from '../features/tickets/data.js'
+import TicketActions from '../features/tickets/TicketActions.jsx'
+import TicketConversation from '../features/tickets/TicketConversation.jsx'
+import TicketHistory from '../features/tickets/TicketHistory.jsx'
+import { TicketBadges, TicketFeedback, TicketRoute } from '../features/tickets/TicketUi.jsx'
+
+function TicketDetail({ id }) {
+  const { state } = useLocation()
+  const [revision, setRevision] = useState(0)
+  const [notice, setNotice] = useState(state?.created ? 'تیکت شما با موفقیت ثبت شد.' : '')
+  const endpoint = 'tickets/' + id + '/'
+  const query = useTicketQuery(endpoint, { revision })
+
+  function update(message) {
+    setNotice(message)
+    setRevision((value) => value + 1)
+  }
+
+  const ticket = query.data
+  return <div className="space-y-5">
+    <Link to="/app/tickets" className="inline-flex min-h-11 items-center text-sm font-bold text-campus underline">بازگشت به تیکت‌ها</Link>
+    {notice && <StatusMessage>{notice}</StatusMessage>}
+    {ticket ? <>
+      <header className={cardClass + ' space-y-3'}>
+        <div className="flex flex-wrap justify-between gap-2"><bdi className="text-sm font-bold text-campus">{ticket.ticket_number}</bdi><TicketBadges ticket={ticket} /></div>
+        <h1 className="text-2xl leading-relaxed font-bold [overflow-wrap:anywhere] sm:text-3xl">{ticket.subject}</h1>
+        <div className="grid gap-3 text-sm text-muted sm:grid-cols-2">
+          <p><TicketRoute route={ticket.route} /></p>
+          <p>تیم مسئول — <bdi>{ticket.assigned_team.name}</bdi>{ticket.assignee && <> · <bdi>{ticket.assignee.display_name}</bdi></>}</p>
+          <p>ثبت‌کننده — <bdi>{ticket.created_by.display_name}</bdi></p>
+          <time dateTime={ticket.created_at}>{dateFormat.format(new Date(ticket.created_at))}</time>
+        </div>
+      </header>
+      <TicketActions ticket={ticket} endpoint={endpoint} onChange={update} />
+      <TicketConversation endpoint={endpoint + 'messages/'} canReply={ticket.allowed_actions.includes('REPLY')} revision={revision} onChange={update} />
+      <TicketHistory endpoint={endpoint + 'history/'} revision={revision} />
+    </> : <TicketFeedback query={query} />}
+  </div>
+}
+
+export default function TicketDetailPage() {
+  const { ticketId } = useParams()
+  return <TicketDetail key={ticketId} id={ticketId} />
+}
