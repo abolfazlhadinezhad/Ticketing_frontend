@@ -15,7 +15,7 @@ npm run dev
 
 ## نصب مهارت‌های پروژه
 
-برای نصب نسخه‌های ثبت‌شدهٔ UI/UX Pro Max، Frontend Design و Taste Skill در `.agents/skills/`، دستور زیر را از ریشهٔ مخزن اجرا کنید.
+برای نصب نسخه‌های ثبت‌شدهٔ مهارت‌های پروژه در `.agents/skills/`، دستور زیر را از ریشهٔ مخزن اجرا کنید. فهرست مهارت‌ها و کاربرد هر کدام در [AGENTS.md](AGENTS.md) آمده است.
 
 ```sh
 npx --yes skills install --agent codex --frozen-lockfile
