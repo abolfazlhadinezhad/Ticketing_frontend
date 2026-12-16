@@ -20,7 +20,9 @@ export default function LoginPage() {
 
   if (session.status === 'authenticated') {
     const from = state?.from
-    const valid = typeof from === 'string' && (from === '/app' || from.startsWith('/app/')) && !from.includes('\\')
+    const valid = typeof from === 'string' && !from.includes('\\') && (
+      from === '/app' || from.startsWith('/app/') || /^\/faq\/[^/?#]+$/.test(from)
+    )
     return <Navigate to={valid ? from : '/app'} replace />
   }
 

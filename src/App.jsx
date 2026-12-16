@@ -4,6 +4,8 @@ import { RequireAdministrator, RequireSession } from './features/auth/RouteGuard
 import PublicLayout from './layouts/PublicLayout.jsx'
 import WorkspaceLayout from './layouts/WorkspaceLayout.jsx'
 import AdminPage from './pages/AdminPage.jsx'
+import FaqArchivePage from './pages/FaqArchivePage.jsx'
+import FaqDetailPage from './pages/FaqDetailPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import PasswordPage from './pages/PasswordPage.jsx'
@@ -18,6 +20,9 @@ export default function App() {
       <Routes>
         <Route element={<PublicLayout />}>
           <Route index element={<HomePage />} />
+          <Route path="faq" element={<FaqArchivePage />} />
+          <Route path="faq/:slug" element={<FaqDetailPage />} />
+          <Route path="search" element={<FaqArchivePage search />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="*" element={<div className="space-y-4">
             <h1 className="text-3xl font-bold">صفحه پیدا نشد</h1>

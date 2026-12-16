@@ -1,0 +1,106 @@
+import { useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { useSession } from '../features/auth/use-session.js'
+import AnswerCard from '../features/faq/AnswerCard.jsx'
+import AnswerForm from '../features/faq/AnswerForm.jsx'
+import FaqFeedback from '../features/faq/FaqFeedback.jsx'
+import Pagination from '../features/faq/Pagination.jsx'
+import VoteButton from '../features/faq/VoteButton.jsx'
+import { faqPath } from '../features/faq/faq-api.js'
+import { useFaqQuery } from '../features/faq/use-faq-query.js'
+
+const dateFormat = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'long' })
+
+function Question({ post }) {
+  return (
+    <article className="space-y-4 rounded-2xl border border-line bg-surface p-5 sm:p-8">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">
+        <Link to={'/faq?' + new URLSearchParams({ category: post.category.slug })} className="rounded-sm font-bold text-campus hover:underline">{post.category.name}</Link>
+        <span aria-hidden="true">·</span>
+        <time dateTime={post.published_at}>{dateFormat.format(new Date(post.published_at))}</time>
+        <span aria-hidden="true">·</span>
+        <span>{post.answer_count.toLocaleString('fa-IR')} پاسخ</span>
+      </div>
+      <h1 className="text-3xl leading-relaxed font-bold [overflow-wrap:anywhere] sm:text-4xl">{post.question}</h1>
+      {post.cover_image && <img src={post.cover_image} alt="" className="max-h-100 w-full rounded-xl bg-paper object-contain" />}
+      <p className="leading-9 whitespace-pre-wrap [overflow-wrap:anywhere]">{post.body}</p>
+    </article>
+  )
+}
+
+function Detail({ slug }) {
+  const base = 'posts/' + encodeURIComponent(slug) + '/'
+  const { status, user } = useSession()
+  const signedIn = status === 'authenticated'
+  const canAnswer = signedIn && user.capabilities.can_post_faq_answer
+  const student = user?.role === 'STUDENT'
+  const [page, setPage] = useState(1)
+  const [privatePage, setPrivatePage] = useState(1)
+  const [revision, setRevision] = useState(0)
+  const sessionQuery = { signedIn, revision, viewer: user?.id }
+  const post = useFaqQuery(base, { revision })
+  const answers = useFaqQuery(base + 'answers/?page=' + page, sessionQuery)
+  const own = useFaqQuery(canAnswer ? base + 'my-answers/?page=' + privatePage : null, sessionQuery)
+  const reload = () => setRevision((value) => value + 1)
+  const from = { from: faqPath(slug) }
+  return (
+    <div className="mx-auto max-w-4xl space-y-5">
+      <nav aria-label="مسیر صفحه" className="text-sm">
+        <Link to="/faq" className="inline-flex min-h-11 items-center gap-2 rounded-sm font-bold text-campus hover:underline">
+          <span aria-hidden="true">→</span> آرشیو سؤالات متداول
+        </Link>
+      </nav>
+      {post.status !== 'ready' ? <FaqFeedback query={post} loading="در حال دریافت سؤال…" /> : (
+        <>
+          <Question post={post.data} />
+          <section aria-labelledby="answers-title" className="space-y-4 pt-4">
+            <h2 id="answers-title" className="text-2xl font-bold">پاسخ‌ها</h2>
+            {answers.status !== 'ready' ? <FaqFeedback query={answers} loading="در حال دریافت پاسخ‌ها…" /> : answers.data.results.length ? (
+              <ol className="space-y-4">
+                {answers.data.results.map((answer) => (
+                  <li key={answer.id}>
+                    <AnswerCard answer={answer}>
+                      <VoteButton key={user?.id} answer={answer} signedIn={signedIn} onVoted={reload} />
+                    </AnswerCard>
+                  </li>
+                ))}
+              </ol>
+            ) : <p className="rounded-xl border border-line bg-surface px-5 py-4 text-muted">هنوز پاسخی منتشر نشده است.</p>}
+            <Pagination data={answers.data} page={page} onChange={setPage} label="صفحه‌بندی پاسخ‌ها" />
+          </section>
+          {canAnswer && (own.status !== 'ready' || own.data.count > 0) && (
+            <section aria-labelledby="own-answers" className="space-y-3 rounded-2xl border border-line bg-campus/5 p-4 sm:p-6">
+              <h2 id="own-answers" className="text-xl font-bold">پاسخ‌های منتشرنشدهٔ شما</h2>
+              {own.status !== 'ready' ? <FaqFeedback query={own} /> : (
+                <>
+                  <ul className="space-y-3">
+                    {own.data.results.map((answer) => <li key={answer.id}><AnswerCard answer={answer} privateAnswer /></li>)}
+                  </ul>
+                  <Pagination data={own.data} page={privatePage} onChange={setPrivatePage} label="صفحه‌بندی پاسخ‌های شما" />
+                </>
+              )}
+            </section>
+          )}
+          {canAnswer && (
+            <AnswerForm key={user.id} endpoint={base + 'answers/'} student={student} onPosted={() => {
+              setPage(1)
+              setPrivatePage(1)
+              reload()
+            }} />
+          )}
+          {status === 'guest' && (
+            <aside className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-5">
+              <p className="leading-7 text-muted">برای ثبت پاسخ یا رأی‌دادن وارد سامانه شوید.</p>
+              <Link to="/login" state={from} className="inline-flex min-h-11 items-center rounded-xl bg-campus px-4 font-bold text-surface hover:bg-campus-deep">ورود برای مشارکت</Link>
+            </aside>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
+export default function FaqDetailPage() {
+  const { slug } = useParams()
+  return <Detail key={slug} slug={slug} />
+}
