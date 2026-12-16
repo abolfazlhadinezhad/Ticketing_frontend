@@ -1,8 +1,7 @@
 export const roleOptions = [
-  { value: 'STUDENT', label: 'دانشجو', identifier: 'شماره دانشجویی', hint: 'شماره دانشجویی ۱۰ رقمی خود را وارد کنید.' },
-  { value: 'PROFESSOR', label: 'استاد', identifier: 'کد استادی', hint: 'کد ثبت‌شده در دانشگاه را وارد کنید.' },
-  { value: 'SUPPORTER', label: 'پشتیبان', identifier: 'نام کاربری', hint: 'نام کاربری حساب پشتیبانی را وارد کنید.' },
-  { value: 'ADMIN', label: 'مدیر', identifier: 'نام کاربری', hint: 'نام کاربری حساب مدیریت را وارد کنید.' },
+  { value: 'STUDENT', label: 'دانشجو', field: 'student_id', identifier: 'شماره دانشجویی', hint: 'شماره دانشجویی ۱۰ رقمی خود را وارد کنید.' },
+  { value: 'SUPPORTER', label: 'پشتیبان', field: 'supporter_code', identifier: 'شناسه پشتیبان', hint: 'شناسهٔ ثبت‌شده برای حساب پشتیبانی را وارد کنید.' },
+  { value: 'ADMIN', label: 'مدیر سامانه', field: 'username', identifier: 'نام کاربری', hint: 'نام کاربری حساب مدیریت را وارد کنید.' },
 ]
 
 export function normalizeIdentifier(value) {

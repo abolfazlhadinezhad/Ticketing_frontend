@@ -17,7 +17,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState({})
-  const academic = role.value === 'STUDENT' || role.value === 'PROFESSOR'
+  const usesInitialNationalId = role.value !== 'ADMIN'
 
   if (session.status === 'authenticated') {
     const from = state?.from
@@ -48,10 +48,10 @@ export default function LoginPage() {
 
     setBusy(true)
     try {
-      await signIn({ login_type: role.value, identifier: normalized, password })
+      await signIn({ login_type: role.value, [role.field]: normalized, password })
       setPassword('')
     } catch (error) {
-      setErrors(error.fields?.identifier
+      setErrors(error.fields?.[role.field]
         ? { identifier: 'قالب شناسه را بررسی کنید.' }
         : { form: authErrorMessage(error) })
     } finally {
@@ -81,7 +81,7 @@ export default function LoginPage() {
             <form noValidate onSubmit={submit} className="space-y-5">
               <fieldset disabled={busy}>
                 <legend className="sr-only">نوع حساب</legend>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <div className="grid grid-cols-3 gap-2">
                   {roleOptions.map((option) => (
                     <label className="block cursor-pointer" key={option.value}>
                       <input className="peer sr-only" type="radio" name="login_type" value={option.value}
@@ -93,16 +93,16 @@ export default function LoginPage() {
                   ))}
                 </div>
               </fieldset>
-              <TextField name="identifier" label={role.identifier} value={identifier} hint={role.hint}
+              <TextField name={role.field} label={role.identifier} value={identifier} hint={role.hint}
                 onChange={(event) => setIdentifier(event.target.value)} error={errors.identifier}
                 autoComplete="username" inputMode={role.value === 'STUDENT' ? 'numeric' : 'text'}
-                dir="ltr" spellCheck={false} required maxLength={80} disabled={busy} />
+                dir="ltr" spellCheck={false} required maxLength={64} disabled={busy} />
               <div>
                 <TextField name="password" label="رمز عبور" value={password}
                   onChange={(event) => setPassword(event.target.value)} error={errors.password}
                   type={showPassword ? 'text' : 'password'} autoComplete="current-password"
                   dir="ltr" required maxLength={128} disabled={busy}
-                  hint={academic ? 'رمز اولیه کد ملی با ارقام لاتین است.' : undefined} />
+                  hint={usesInitialNationalId ? 'رمز اولیه کد ملی با ارقام لاتین است.' : undefined} />
                 <button type="button" className="mt-1 min-h-11 cursor-pointer rounded-sm text-sm font-bold text-campus"
                   onClick={() => setShowPassword((value) => !value)} aria-pressed={showPassword}>
                   نمایش رمز عبور
@@ -119,7 +119,7 @@ export default function LoginPage() {
           <div className="mb-6 h-1 w-14 rounded-full bg-copper" aria-hidden="true" />
           <h2 className="text-2xl leading-tight font-bold sm:text-4xl">درگاه پشتیبانی دانشگاه</h2>
           <p className="mt-4 leading-8 text-surface/85">
-            ورود دانشجویان، استادان و کارکنان دانشگاه صنعتی نوشیروانی بابل
+            برای ورود به حساب خود در دانشگاه صنعتی نوشیروانی بابل، نوع حساب و اطلاعات ورودتان را وارد کنید.
           </p>
         </div>
       </aside>

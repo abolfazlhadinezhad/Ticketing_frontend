@@ -4,7 +4,6 @@ import { useSession } from '../features/auth/use-session.js'
 
 const workspaceTitles = {
   STUDENT: 'پنل دانشجو',
-  PROFESSOR: 'پنل استاد',
   SUPPORTER: 'پنل پشتیبان',
   ADMIN: 'پنل مدیر',
 }
