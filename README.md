@@ -6,6 +6,8 @@
 
 پنل تیکت در `/app/tickets` قرار دارد. برای تست جریان ثبت، پیگیری، مکالمه و انتقال روی دادهٔ توسعه، بعد از ایجاد حساب‌های آزمایشی در بک‌اند دستور `docker compose exec backend python manage.py seed_ticket_catalog` را اجرا کنید.
 
+برای اجرای نسخهٔ کاملِ آزمایشی، `docker compose exec backend python manage.py seed_demo_data` حساب و جریان نمونه را در بک‌اند آماده می‌کند. اعلان‌ها در `/app/notifications`، پاسخ‌های آمادهٔ پشتیبان در `/app/saved-replies` و آمار مدیر در داشبورد موجود قرار دارند. [توسعه و آزمون](docs/development.md)
+
 ## اجرای محلی
 
 پیش‌نیاز Node.js نسخهٔ ۲۰٫۱۹ به بالا در سری ۲۰، نسخهٔ ۲۲٫۱۳ به بالا در سری ۲۲، یا نسخهٔ ۲۴ به بالا است.
