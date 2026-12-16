@@ -77,4 +77,44 @@ test.describe('university sign-in against the backend', () => {
     await page.getByRole('button', { name: 'ورود به حساب' }).click()
     await expect(page.getByRole('heading', { name: 'پنل پشتیبان' })).toBeVisible()
   })
+
+  test('professor can change password and must sign in again', async ({ page }) => {
+    const newPassword = `${demoPassword}-changed!`
+    async function signInProfessor(password) {
+      await page.getByRole('radio', { name: 'استاد', exact: true }).press('Space')
+      await page.getByRole('textbox', { name: 'کد استادی' }).fill('DEMO-01')
+      await page.getByLabel('رمز عبور', { exact: true }).fill(password)
+      await page.getByRole('button', { name: 'ورود به حساب' }).click()
+      await expect(page.getByRole('heading', { name: 'پنل استاد' })).toBeVisible()
+    }
+
+    await page.goto('/login')
+    await signInProfessor(demoPassword)
+    await page.getByRole('link', { name: 'تغییر رمز عبور' }).click()
+    await page.getByLabel('رمز فعلی', { exact: true }).fill(demoPassword)
+    await page.getByLabel('رمز جدید', { exact: true }).fill(newPassword)
+    await page.getByLabel('تکرار رمز جدید', { exact: true }).fill(newPassword)
+    const saved = page.waitForResponse((response) => response.url().endsWith('/auth/password/change/'))
+    await page.getByRole('button', { name: 'ذخیرهٔ رمز جدید' }).click()
+    expect((await saved).status()).toBe(204)
+
+    try {
+      await expect(page).toHaveURL(/\/login$/)
+      await signInProfessor(newPassword)
+    } finally {
+      const csrf = await page.request.get('/api/v1/auth/csrf/')
+      const { csrf_token: csrfToken } = await csrf.json()
+      const login = await page.request.post('/api/v1/auth/login/', {
+        headers: { 'X-CSRFToken': csrfToken },
+        data: { login_type: 'PROFESSOR', identifier: 'DEMO-01', password: newPassword },
+      })
+      expect(login.status()).toBe(200)
+      const { access, csrf_token: updatedCsrf } = await login.json()
+      const restore = await page.request.post('/api/v1/auth/password/change/', {
+        headers: { 'X-CSRFToken': updatedCsrf, Authorization: `Bearer ${access}` },
+        data: { current_password: newPassword, new_password: demoPassword },
+      })
+      expect(restore.status()).toBe(204)
+    }
+  })
 })

@@ -65,6 +65,9 @@ export default function LoginPage() {
         <h1 id="login-title" className="text-3xl leading-tight font-bold sm:text-4xl">ورود به سامانه</h1>
         <p className="mt-3 text-sm leading-7 text-muted">نوع حساب دانشگاهی خود را انتخاب کنید.</p>
         <div className="mt-7">
+          {state?.passwordChanged && (
+            <div className="mb-5"><StatusMessage>رمز عبور تغییر کرد. با رمز جدید وارد شوید.</StatusMessage></div>
+          )}
           {session.status === 'loading' && <StatusMessage>در حال بررسی نشست…</StatusMessage>}
           {session.status === 'unavailable' && (
             <div className="mb-5">

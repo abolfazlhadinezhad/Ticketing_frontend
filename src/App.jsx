@@ -6,6 +6,7 @@ import WorkspaceLayout from './layouts/WorkspaceLayout.jsx'
 import AdminPage from './pages/AdminPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import PasswordPage from './pages/PasswordPage.jsx'
 import WorkspacePage from './pages/WorkspacePage.jsx'
 import { startSession } from './services/auth-session.js'
 
@@ -28,6 +29,7 @@ export default function App() {
         <Route element={<RequireSession />}>
           <Route path="app" element={<WorkspaceLayout />}>
             <Route index element={<WorkspacePage />} />
+            <Route path="profile/password" element={<PasswordPage />} />
             <Route element={<RequireAdministrator />}>
               <Route path="admin/analytics" element={<AdminPage />} />
             </Route>
