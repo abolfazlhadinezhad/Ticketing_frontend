@@ -124,3 +124,7 @@ export function changePassword(credentials) {
 export function checkAdminAccess(signal) {
   return withAccess((token) => apiRequest('auth/admin-access/', { access: token, signal }))
 }
+
+export function sessionRequest(path, options) {
+  return withAccess((token) => apiRequest(path, { ...options, access: token }))
+}
