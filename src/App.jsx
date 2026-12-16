@@ -1,8 +1,12 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, Link, Route, Routes } from 'react-router'
+import { RequireAdministrator, RequireSession } from './features/auth/RouteGuards.jsx'
 import PublicLayout from './layouts/PublicLayout.jsx'
+import WorkspaceLayout from './layouts/WorkspaceLayout.jsx'
+import AdminPage from './pages/AdminPage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import WorkspacePage from './pages/WorkspacePage.jsx'
 import { startSession } from './services/auth-session.js'
 
 export default function App() {
@@ -14,7 +18,20 @@ export default function App() {
         <Route element={<PublicLayout />}>
           <Route index element={<HomePage />} />
           <Route path="login" element={<LoginPage />} />
-          <Route path="*" element={<HomePage />} />
+          <Route path="*" element={<div className="space-y-4">
+            <h1 className="text-3xl font-bold">صفحه پیدا نشد</h1>
+            <Link to="/" className="inline-flex min-h-11 items-center font-bold text-campus underline">
+              بازگشت به صفحهٔ اصلی
+            </Link>
+          </div>} />
+        </Route>
+        <Route element={<RequireSession />}>
+          <Route path="app" element={<WorkspaceLayout />}>
+            <Route index element={<WorkspacePage />} />
+            <Route element={<RequireAdministrator />}>
+              <Route path="admin/analytics" element={<AdminPage />} />
+            </Route>
+          </Route>
         </Route>
       </Routes>
     </BrowserRouter>

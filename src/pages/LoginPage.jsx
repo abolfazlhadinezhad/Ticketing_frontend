@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Navigate, useLocation } from 'react-router'
 import Button from '../components/ui/Button.jsx'
 import TextField from '../components/ui/TextField.jsx'
 import StatusMessage from '../components/ui/StatusMessage.jsx'
@@ -9,6 +10,7 @@ import { signIn, startSession } from '../services/auth-session.js'
 
 export default function LoginPage() {
   const session = useSession()
+  const { state } = useLocation()
   const [role, setRole] = useState(roleOptions[0])
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
@@ -16,6 +18,12 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState({})
   const academic = role.value === 'STUDENT' || role.value === 'PROFESSOR'
+
+  if (session.status === 'authenticated') {
+    const from = state?.from
+    const valid = typeof from === 'string' && (from === '/app' || from.startsWith('/app/')) && !from.includes('\\')
+    return <Navigate to={valid ? from : '/app'} replace />
+  }
 
   function chooseRole(option) {
     setRole(option)
@@ -58,7 +66,6 @@ export default function LoginPage() {
         <p className="mt-3 text-sm leading-7 text-muted">نوع حساب دانشگاهی خود را انتخاب کنید.</p>
         <div className="mt-7">
           {session.status === 'loading' && <StatusMessage>در حال بررسی نشست…</StatusMessage>}
-          {session.status === 'authenticated' && <StatusMessage>به حساب {session.user.display_name} وارد شدید.</StatusMessage>}
           {session.status === 'unavailable' && (
             <div className="mb-5">
               <StatusMessage error>{authErrorMessage(session.error)}</StatusMessage>
