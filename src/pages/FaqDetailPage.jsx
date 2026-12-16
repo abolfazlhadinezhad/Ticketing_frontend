@@ -90,7 +90,7 @@ function Detail({ slug }) {
           )}
           {status === 'guest' && (
             <aside className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-5">
-              <p className="leading-7 text-muted">برای ثبت پاسخ یا رأی‌دادن وارد سامانه شوید.</p>
+              <p className="leading-7 text-muted">برای ثبت پاسخ وارد سامانه شوید.</p>
               <Link to="/login" state={from} className="inline-flex min-h-11 items-center rounded-xl bg-campus px-4 font-bold text-surface hover:bg-campus-deep">ورود برای مشارکت</Link>
             </aside>
           )}

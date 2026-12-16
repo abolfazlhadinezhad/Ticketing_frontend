@@ -10,6 +10,15 @@ export function faqRequest(path, { signedIn = false, ...options } = {}) {
   return request('faq/' + path, options)
 }
 
+export async function changeFaqVote(id, { signedIn, voted }) {
+  const options = { signedIn, method: voted ? 'DELETE' : 'PUT' }
+  if (!signedIn) {
+    const { csrf_token } = await apiRequest('auth/csrf/')
+    options.csrf = csrf_token
+  }
+  return faqRequest('answers/' + id + '/vote/', options)
+}
+
 export function faqError(error) {
   if (error?.status === 404) return 'محتوای موردنظر پیدا نشد یا دیگر در دسترس نیست.'
   if (error?.status === 401) return 'برای ادامه دوباره وارد سامانه شوید.'
