@@ -8,7 +8,7 @@ export default defineConfig({
   server: {
     proxy: Object.fromEntries(
       ['/api', '/admin', '/static'].map((path) => [
-        path, process.env.TICKETING_API_TARGET || 'http://127.0.0.1:8000',
+        path, { target: process.env.TICKETING_API_TARGET || 'http://127.0.0.1:8000', changeOrigin: false },
       ]),
     ),
   },
