@@ -18,6 +18,8 @@ export function ticketError(error) {
     invalid_assignee: 'پشتیبان انتخاب‌شده برای این مسیر در دسترس نیست.',
     route_unavailable: 'تیم پشتیبانی فعالی برای این مسیر تعیین نشده است.',
     invalid_transition: 'تغییر به این وضعیت مجاز نیست.',
+    feedback_requires_closed: 'برای ثبت بازخورد ابتدا تیکت را ببندید.',
+    reopen_unavailable: 'این تیکت دوباره قابل بازگشایی نیست.',
     validation_error: 'مقادیر فرم یا فایل‌های ضمیمه را بررسی کنید.',
   }
   if (messages[error.code]) return messages[error.code]

@@ -5,9 +5,12 @@ import { cardClass, dateFormat, useTicketQuery } from '../features/tickets/data.
 import TicketActions from '../features/tickets/TicketActions.jsx'
 import TicketConversation from '../features/tickets/TicketConversation.jsx'
 import TicketHistory from '../features/tickets/TicketHistory.jsx'
+import TicketFeedbackPanel from '../features/tickets/TicketFeedbackPanel.jsx'
+import { useSession } from '../features/auth/use-session.js'
 import { TicketBadges, TicketFeedback, TicketRoute } from '../features/tickets/TicketUi.jsx'
 
 function TicketDetail({ id }) {
+  const { user } = useSession()
   const { state } = useLocation()
   const [revision, setRevision] = useState(0)
   const [notice, setNotice] = useState(state?.created ? 'تیکت شما با موفقیت ثبت شد.' : '')
@@ -35,7 +38,11 @@ function TicketDetail({ id }) {
         </div>
       </header>
       <TicketActions ticket={ticket} endpoint={endpoint} onChange={update} />
-      <TicketConversation endpoint={endpoint + 'messages/'} canReply={ticket.allowed_actions.includes('REPLY')} revision={revision} onChange={update} />
+      <TicketConversation endpoint={endpoint + 'messages/'} ticketId={id} userId={user.id}
+        canReply={ticket.allowed_actions.includes('REPLY')} canNote={ticket.allowed_actions.includes('ADD_NOTE')}
+        revision={revision} onChange={update} />
+      {(ticket.created_by_me && user.role === 'STUDENT' || user.role === 'ADMIN') &&
+        <TicketFeedbackPanel ticket={ticket} endpoint={endpoint + 'feedback/'} revision={revision} onChange={update} />}
       <TicketHistory endpoint={endpoint + 'history/'} revision={revision} />
     </> : <TicketFeedback query={query} />}
   </div>

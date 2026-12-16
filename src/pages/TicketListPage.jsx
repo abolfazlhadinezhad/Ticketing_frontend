@@ -63,6 +63,10 @@ export default function TicketListPage() {
         <input type="search" maxLength={200} name="q" defaultValue={params.get('q') || ''} className={fieldClass} /></label>
       <SelectFilter title="وضعیت" name="status" values={statuses} params={params} />
       <SelectFilter title="باز یا بسته" name="closed" values={{ false: 'باز و در جریان', true: 'بسته‌شده' }} params={params} />
+      {user.role === 'SUPPORTER' && <>
+        <SelectFilter title="پیام جدید" name="unread" values={{ true: 'دارای پیام جدید' }} params={params} />
+        <SelectFilter title="در انتظار پشتیبان" name="awaiting_support" values={{ true: 'منتظر پاسخ پشتیبان' }} params={params} />
+      </>}
       <SelectFilter title="اولویت" name="priority" values={priorities} params={params} />
       <SelectFilter title="ترتیب" name="ordering" values={{ '-updated_at': 'آخرین تغییر', '-priority': 'اولویت بیشتر', '-created_at': 'جدیدترین' }} params={params} />
       {Object.entries(dateInputs).map(([key, label]) => <label key={key} className="block space-y-2 text-sm font-bold"><span>{label}</span>

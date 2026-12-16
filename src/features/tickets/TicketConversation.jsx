@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import Button from '../../components/ui/Button.jsx'
 import StatusMessage from '../../components/ui/StatusMessage.jsx'
 import { sessionRequest } from '../../services/auth-session.js'
@@ -6,6 +6,8 @@ import Pagination from '../faq/Pagination.jsx'
 import { cardClass, dateFormat, fieldClass, ticketError, useTicketQuery, writeTicket } from './data.js'
 import TicketFiles from './TicketFiles.jsx'
 import { TicketFeedback } from './TicketUi.jsx'
+import ReplyPicker from './ReplyPicker.jsx'
+import { useMessageReads } from './use-message-reads.js'
 
 const authorLabels = { OWNER: 'ثبت‌کننده', SUPPORT: 'پشتیبان', ADMIN: 'مدیر سامانه' }
 
@@ -40,14 +42,18 @@ function DownloadAttachment({ file }) {
   </li>
 }
 
-export default function TicketConversation({ endpoint, canReply, revision, onChange }) {
+export default function TicketConversation({ endpoint, ticketId, userId, canReply, canNote, revision, onChange }) {
   const [page, setPage] = useState(1)
   const [body, setBody] = useState('')
   const [files, setFiles] = useState([])
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState(null)
   const [error, setError] = useState('')
+  const [internal, setInternal] = useState(false)
+  const [picker, setPicker] = useState(false)
+  const thread = useRef(null)
   const query = useTicketQuery(endpoint + '?page=' + page, { revision })
+  useMessageReads(endpoint + 'read/', thread, query.data?.results, userId)
 
   async function send(event) {
     event.preventDefault()
@@ -57,11 +63,13 @@ export default function TicketConversation({ endpoint, canReply, revision, onCha
     setError('')
     setProgress(null)
     try {
-      await writeTicket(endpoint, { body }, files, setProgress)
+      await writeTicket(endpoint, { body, is_internal: canNote && internal }, files, setProgress)
       setBody('')
       setFiles([])
       setPage(Math.ceil(((query.data?.count || 0) + 1) / 20))
-      onChange('پیام ارسال شد.')
+      onChange(internal ? 'یادداشت داخلی ثبت شد.' : 'پیام ارسال شد.')
+      setInternal(false)
+      setPicker(false)
     } catch (requestError) {
       setError(ticketError(requestError))
     } finally {
@@ -72,18 +80,35 @@ export default function TicketConversation({ endpoint, canReply, revision, onCha
   return <section className={cardClass + ' space-y-4'} aria-labelledby="thread">
     <h2 id="thread" className="text-xl font-bold">مکالمه</h2>
     {!query.data ? <TicketFeedback query={query} /> : <>
-      <ol className="space-y-3">{query.data.results.map((item) => <li key={item.id}
-        className={'space-y-2 rounded-xl border border-line p-4 ' + (item.author_kind === 'OWNER' ? 'bg-paper' : 'border-s-4 border-s-campus bg-campus/5')}>
+      <ol ref={thread} className="space-y-3">{query.data.results.map((item) => <li key={item.id} data-message-id={item.id}
+        className={'space-y-2 rounded-xl border p-4 ' + (item.is_internal ? 'border-amber-300 bg-amber-50' :
+          item.author_kind === 'OWNER' ? 'border-line bg-paper' : 'border-line border-s-4 border-s-campus bg-campus/5')}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <span className="text-sm font-bold">{item.author.display_name} <span className="text-xs font-normal text-muted">· {authorLabels[item.author_kind]}</span></span>
           <time className="text-xs text-muted" dateTime={item.created_at}>{dateFormat.format(new Date(item.created_at))}</time>
         </div>
+        {item.is_internal && <span className="rounded-lg bg-amber-100 px-2 py-1 text-xs font-bold text-amber-950">یادداشت داخلی</span>}
         <p className="leading-8 whitespace-pre-wrap [overflow-wrap:anywhere]">{item.body}</p>
         {item.attachments.length > 0 && <ul className="flex flex-wrap gap-2">{item.attachments.map((file) => <DownloadAttachment key={file.id} file={file} />)}</ul>}
+        {item.author.id === userId && <p className="text-xs text-muted">{item.read_at
+          ? 'مشاهده شد · ' + dateFormat.format(new Date(item.read_at)) : 'در انتظار مشاهده'}</p>}
       </li>)}</ol>
       <Pagination data={query.data} page={page} onChange={setPage} label="صفحه‌بندی مکالمه" />
     </>}
     {canReply && <form className="space-y-3 border-t border-line pt-4" onSubmit={send}>
+      {canNote && <div className="space-y-2">
+        <label className="block text-sm font-bold">نوع پیام
+          <select className={fieldClass} value={internal ? 'internal' : 'public'} disabled={busy}
+            onChange={(event) => setInternal(event.target.value === 'internal')}>
+            <option value="public">پاسخ عمومی تیکت</option>
+            <option value="internal">یادداشت داخلی</option>
+          </select>
+        </label>
+        {internal && <p className="rounded-lg bg-amber-50 p-2 text-sm text-amber-950">این یادداشت و فایل‌های همراه آن فقط برای پشتیبان‌های مجاز و مدیر قابل مشاهده است.</p>}
+        <button type="button" className="min-h-11 text-sm font-bold text-campus underline" aria-expanded={picker}
+          onClick={() => setPicker(!picker)}>درج پاسخ آماده</button>
+        {picker && <ReplyPicker ticketId={ticketId} select={(value) => { setBody((draft) => [draft, value].filter(Boolean).join('\n\n').slice(0, 10000)); setPicker(false) }} />}
+      </div>}
       <label className="block space-y-2 text-sm font-bold"><span>متن پیام</span>
         <textarea value={body} rows={4} maxLength={10000} required disabled={busy} className={fieldClass}
           onChange={(event) => setBody(event.target.value)} />
@@ -91,7 +116,7 @@ export default function TicketConversation({ endpoint, canReply, revision, onCha
       <TicketFiles files={files} onChange={setFiles} disabled={busy} />
       {error && <StatusMessage error>{error}</StatusMessage>}
       {busy && files.length > 0 && <progress aria-label="پیشرفت ارسال پیام" max={100} value={progress ?? undefined} className="w-full accent-campus" />}
-      <Button type="submit" busy={busy}>ارسال پیام</Button>
+      <Button type="submit" busy={busy}>{internal ? 'ثبت یادداشت داخلی' : 'ارسال پیام'}</Button>
     </form>}
   </section>
 }

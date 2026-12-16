@@ -53,7 +53,7 @@ export default function TicketActions({ ticket, endpoint, onChange }) {
   const [showTransfer, setShowTransfer] = useState(false)
   const [confirmClose, setConfirmClose] = useState(false)
   const actions = ticket.allowed_actions
-  if (!actions.some((action) => action !== 'REPLY')) return null
+  if (!actions.some((action) => !['REPLY', 'ADD_NOTE', 'FEEDBACK'].includes(action))) return null
 
   async function run(action, body, text) {
     if (busy || (action === 'status' && !body.status)) return
@@ -76,6 +76,8 @@ export default function TicketActions({ ticket, endpoint, onChange }) {
   const allowedStatuses = Object.fromEntries(ticket.status_options.map((option) => [option, statuses[option]]))
   return <section className={cardClass + ' space-y-4'} aria-labelledby="actions">
     <h2 id="actions" className="text-xl font-bold">اقدام‌ها</h2>
+    {actions.includes('REOPEN') && <Button busy={busy}
+      onClick={() => run('reopen', {}, 'تیکت دوباره باز شد.')}>بازگشایی تیکت</Button>}
     {actions.includes('CHANGE_PRIORITY') && <SelectAction key={ticket.priority} title="اولویت" options={priorities}
       initial={ticket.priority} busy={busy} submit="ذخیرهٔ اولویت"
       onSubmit={(priority) => run('priority', { priority }, 'اولویت تغییر کرد.')} />}
