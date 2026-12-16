@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Yekan Bakh FaNum";
+  src: url("../fonts/Yekan Bakh FaNum/Yekan Bakh FaNum 04 Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Yekan Bakh FaNum";
+  src: url("../fonts/Yekan Bakh FaNum/Yekan Bakh FaNum 06 Bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Yekan Bakh FaNum", Tahoma, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-950;
+  }
+}
