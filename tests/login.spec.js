@@ -37,12 +37,14 @@ test.describe('university sign-in against the backend', () => {
   test.skip(!demoPassword, 'Seed the development accounts and set TICKETING_DEMO_PASSWORD.')
 
   test('student signs in with Persian digits and the real session cookie', async ({ page }) => {
-    await page.goto('/login')
+    await page.goto('/')
+    await page.getByRole('navigation', { name: 'ناوبری اصلی' }).getByRole('link', { name: 'ثبت تیکت' }).click()
+    await expect(page).toHaveURL(/\/login$/)
+    await expect(page.getByRole('radio', { name: 'دانشجو', exact: true })).toBeChecked()
     await page.getByRole('textbox', { name: 'شماره دانشجویی' }).fill('۰۰۰۰۰۰۰۰۰۱')
     await page.getByLabel('رمز عبور', { exact: true }).fill(demoPassword)
     await page.getByRole('button', { name: 'ورود به حساب' }).click()
-    await expect(page.getByRole('heading', { name: 'پنل دانشجو' })).toBeVisible()
-    await expect(page.getByText('دانشجوی آزمایشی')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'ثبت تیکت جدید' })).toBeVisible()
     const refresh = (await page.context().cookies()).find(({ name }) => name === 'ticketing_refresh')
     expect(refresh).toMatchObject({ httpOnly: true, sameSite: 'Lax', path: '/api/v1/auth/' })
     await expect(page.getByRole('navigation', { name: 'پنل کاربری' }).getByText('داشبورد مدیریت')).toHaveCount(0)

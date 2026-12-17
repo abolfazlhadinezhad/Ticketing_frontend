@@ -22,7 +22,7 @@ test('renders the Persian university homepage responsively', async ({ page }) =>
   const navigation = page.getByRole('navigation', { name: 'ناوبری اصلی' })
   await expect(navigation.getByRole('link', { name: /سؤالات متداول/ })).toHaveCount(1)
   await expect(navigation.getByRole('link', { name: 'آرشیو سؤالات متداول' })).toHaveAttribute('href', '/faq')
-  await expect(navigation.getByRole('link', { name: 'ثبت تیکت' })).toHaveCount(0)
+  await expect(navigation.getByRole('link', { name: 'ثبت تیکت' })).toHaveAttribute('href', '/app/tickets/new')
   await expect(page.getByRole('banner').locator('img')).toHaveAttribute('src', /^(?:data:image\/svg\+xml,)|university-mark[^/]*\.svg$/)
 
   const universityServices = page.getByRole('region', { name: 'سامانه‌های دانشگاه' })
@@ -39,4 +39,9 @@ test('renders the Persian university homepage responsively', async ({ page }) =>
   await page.getByRole('link', { name: 'مشاهدهٔ سؤالات متداول' }).click()
   await expect(page).toHaveURL(/#frequently-asked$/)
   await expect(page.getByRole('region', { name: 'سؤالات منتخب' })).toBeInViewport()
+
+  await navigation.getByRole('link', { name: 'ثبت تیکت' }).click()
+  await expect(page).toHaveURL(/\/login$/)
+  await expect(page.getByRole('radio', { name: 'دانشجو', exact: true })).toBeChecked()
+  await expect(page.getByRole('heading', { name: 'ثبت تیکت جدید' })).toHaveCount(0)
 })
