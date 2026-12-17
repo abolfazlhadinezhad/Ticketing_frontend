@@ -1,9 +1,15 @@
 import { routeLabels } from './catalog.js'
 import { fieldClass } from './data.js'
 import { TicketFeedback } from './TicketUi.jsx'
+import StatusMessage from '../../components/ui/StatusMessage.jsx'
 
 export function RouteField({ name, options, value, onChange }) {
   if (!options.data) return <TicketFeedback query={options} />
+  if (!options.data.length && (name === 'system_id' || name === 'section_id')) {
+    return <StatusMessage>{name === 'system_id'
+      ? 'سامانهٔ فعالی برای ثبت تیکت وجود ندارد. با مدیر سامانه تماس بگیرید.'
+      : 'این سامانه بخش فعالی ندارد. سامانهٔ دیگری انتخاب کنید.'}</StatusMessage>
+  }
   const placeholder = { subsection_id: 'خود بخش', assignee_id: 'ارسال به تیم پشتیبانی' }[name] || 'انتخاب کنید'
   return <label className="block space-y-2 text-sm font-bold">
     <span>{routeLabels[name]}</span>

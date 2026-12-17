@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import universityMark from '../assets/university-mark.svg'
-import StudentTicketLink from '../components/StudentTicketLink.jsx'
+import TicketCreateLink from '../components/TicketCreateLink.jsx'
 import { useSession } from '../features/auth/use-session.js'
 
 export default function PublicLayout() {
@@ -25,7 +25,7 @@ export default function PublicLayout() {
           <nav aria-label="ناوبری اصلی" className="col-span-2 row-start-2 mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line pt-1 sm:gap-x-6 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:border-0 lg:pt-0">
             <NavLink end to="/" className={navClass}>صفحهٔ اصلی</NavLink>
             <NavLink to="/faq" className={navClass}>آرشیو سؤالات متداول</NavLink>
-            <StudentTicketLink showBeforeSignIn />
+            <TicketCreateLink showBeforeSignIn />
           </nav>
           {pathname !== '/login' && pathname !== '/login/' && (
             <Link to={signedIn ? '/app' : '/login'} className={`col-start-2 row-start-1 inline-flex min-h-11 items-center justify-self-end rounded-xl px-3 text-sm font-bold sm:px-5 lg:col-start-3 ${signedIn ? 'border border-campus/25 text-campus hover:bg-paper' : 'bg-campus text-surface hover:bg-campus-deep'}`}>

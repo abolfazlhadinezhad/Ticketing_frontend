@@ -23,10 +23,11 @@ function TicketDetail({ id }) {
   }
 
   const ticket = query.data
+  const returnTo = user.role === 'SUPPORTER' && ticket?.created_by_me ? '/app/tickets?scope=mine' : '/app/tickets'
   const canUseSavedReplies = user.role === 'ADMIN' && user.capabilities.can_view_admin_dashboard ||
     user.role === 'SUPPORTER' && ticket && !ticket.created_by_me
   return <div className="space-y-5">
-    <Link to="/app/tickets" className="inline-flex min-h-11 items-center text-sm font-bold text-campus underline">بازگشت به تیکت‌ها</Link>
+    <Link to={returnTo} className="inline-flex min-h-11 items-center text-sm font-bold text-campus underline">بازگشت به تیکت‌ها</Link>
     {notice && <Toast message={notice} dismiss={() => setNotice('')} />}
     {ticket ? <>
       <header className={cardClass + ' space-y-3'}>

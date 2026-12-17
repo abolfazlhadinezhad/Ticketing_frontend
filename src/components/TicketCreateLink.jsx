@@ -1,10 +1,10 @@
 import { NavLink } from 'react-router'
 import { useSession } from '../features/auth/use-session.js'
 
-export default function StudentTicketLink({ showBeforeSignIn = false }) {
+export default function TicketCreateLink({ showBeforeSignIn = false }) {
   const { status, user } = useSession()
   const canStart = status === 'authenticated'
-    ? user?.role === 'STUDENT' && user.capabilities.can_create_ticket
+    ? user?.capabilities.can_create_ticket
     : showBeforeSignIn
   if (!canStart) return null
 

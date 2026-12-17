@@ -21,6 +21,7 @@ export default function TicketNewPage() {
   const options = useRouteOptions(route)
   const steps = ['system_id', 'section_id', ...(options.subsection_id.data?.length ? ['subsection_id'] : []), 'assignee_id', 'message', 'review']
   const stepIndex = steps.indexOf(step)
+  const ownTickets = user.role === 'SUPPORTER' ? '/app/tickets?scope=mine' : '/app/tickets'
 
   if (!user.capabilities.can_create_ticket) return <Navigate to="/app/tickets" replace />
 
@@ -66,7 +67,7 @@ export default function TicketNewPage() {
   return <section className="space-y-5">
     <div className="flex flex-wrap items-baseline justify-between gap-3">
       <h1 className="text-3xl font-bold">ثبت تیکت جدید</h1>
-      <Link to="/app/tickets" className="py-2 text-sm font-bold text-campus underline">بازگشت به تیکت‌ها</Link>
+      <Link to={ownTickets} className="py-2 text-sm font-bold text-campus underline">بازگشت به تیکت‌ها</Link>
     </div>
     <ol className="flex flex-wrap gap-2 text-sm" aria-label="مراحل ثبت">
       {steps.map((key) => <li key={key} aria-current={key === step ? 'step' : undefined}
@@ -107,7 +108,8 @@ export default function TicketNewPage() {
       {busy && files.length > 0 && <progress aria-label="پیشرفت ارسال تیکت" value={progress ?? undefined} max={100} className="w-full accent-campus" />}
       <div className="flex flex-wrap gap-3">
         <Button type="submit" busy={busy} disabled={
-          (step === 'section_id' && Boolean(route.section_id) && !options.subsection_id.data)
+          (['system_id', 'section_id'].includes(step) && !options[step].data?.length)
+          || (step === 'section_id' && Boolean(route.section_id) && !options.subsection_id.data)
           || (step === 'assignee_id' && !options.assignee_id.data)
         }>{step === 'review' ? 'ثبت نهایی تیکت' : 'ادامه'}</Button>
         {stepIndex > 0 && <button type="button" disabled={busy} className="min-h-11 px-3 font-bold text-campus underline"

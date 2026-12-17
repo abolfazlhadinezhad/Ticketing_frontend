@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
-import StudentTicketLink from '../components/StudentTicketLink.jsx'
+import TicketCreateLink from '../components/TicketCreateLink.jsx'
 import StatusMessage from '../components/ui/StatusMessage.jsx'
 import { authErrorMessage } from '../features/auth/messages.js'
 import { roleOptions } from '../features/auth/roles.js'
@@ -50,7 +50,7 @@ export default function WorkspaceLayout() {
         <div className="mx-auto flex min-h-20 max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8">
           <Link to="/" className="inline-flex min-h-11 items-center font-bold text-campus">سامانهٔ پشتیبانی دانشگاه</Link>
           <div className="flex flex-wrap items-center gap-3">
-            <StudentTicketLink />
+            <TicketCreateLink />
             <span className="rounded-full bg-paper px-3 py-1 text-sm font-bold text-campus">{role?.label}</span>
             <button type="button" className="min-h-11 cursor-pointer rounded-lg border border-line px-3 text-sm font-bold disabled:opacity-65"
               onClick={logout} disabled={logoutBusy}>
