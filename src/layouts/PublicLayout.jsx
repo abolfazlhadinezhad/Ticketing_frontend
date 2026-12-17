@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import universityLogo from '../assets/university-logo.webp'
 import { useSession } from '../features/auth/use-session.js'
 
 export default function PublicLayout() {
@@ -14,9 +15,7 @@ export default function PublicLayout() {
       <header className="border-b border-line bg-surface">
         <div className="mx-auto grid min-h-20 max-w-6xl grid-cols-[1fr_auto] items-center gap-x-3 px-5 py-3 sm:px-8 lg:grid-cols-[1fr_auto_1fr] lg:gap-x-6">
           <Link to="/" className="flex min-h-11 items-center gap-2 rounded-sm sm:gap-3">
-            <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-campus-deep text-xl font-bold text-copper">
-              ن
-            </span>
+            <img src={universityLogo} alt="" width="128" height="149" className="h-11 w-9 shrink-0 object-contain sm:h-12 sm:w-10" />
             <span>
               <span className="block text-sm leading-6 font-bold sm:text-base">سامانهٔ پشتیبانی</span>
               <span className="block text-xs leading-5 text-muted">دانشگاه صنعتی نوشیروانی بابل</span>
@@ -37,7 +36,7 @@ export default function PublicLayout() {
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-8 lg:py-16">
         <Outlet />
       </main>
-      <footer className="border-t border-line bg-surface">
+      <footer className="border-t border-line bg-parchment">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-5 text-sm text-muted sm:px-8">
           <p>سامانهٔ پشتیبانی دانشگاه صنعتی نوشیروانی بابل</p>
           <nav aria-label="پیوندهای پایین صفحه" className="flex flex-wrap gap-x-4">
