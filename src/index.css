@@ -73,7 +73,7 @@
 
 .university-background {
   background-image:
-    radial-gradient(ellipse at 50% 30%, var(--color-paper) 35%, transparent 90%),
+    radial-gradient(ellipse at 50% 30%, var(--color-paper) 48%, transparent 95%),
     url("./assets/campus-pattern.svg");
 }
 
