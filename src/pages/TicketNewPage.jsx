@@ -10,6 +10,10 @@ import TicketFiles from '../features/tickets/TicketFiles.jsx'
 
 export default function TicketNewPage() {
   const { user } = useSession()
+  return user.capabilities.can_create_ticket ? <TicketNewForm /> : <Navigate to="/app/tickets" replace />
+}
+
+function TicketNewForm() {
   const navigate = useNavigate()
   const [route, setRoute] = useState(initialRoute)
   const [step, setStep] = useState('system_id')
@@ -21,9 +25,6 @@ export default function TicketNewPage() {
   const options = useRouteOptions(route)
   const steps = ['system_id', 'section_id', ...(options.subsection_id.data?.length ? ['subsection_id'] : []), 'assignee_id', 'message', 'review']
   const stepIndex = steps.indexOf(step)
-  const ownTickets = user.role === 'SUPPORTER' ? '/app/tickets?scope=mine' : '/app/tickets'
-
-  if (!user.capabilities.can_create_ticket) return <Navigate to="/app/tickets" replace />
 
   function changeField(name, value) {
     setRoute(updateRoute(route, name, value))
@@ -67,7 +68,7 @@ export default function TicketNewPage() {
   return <section className="space-y-5">
     <div className="flex flex-wrap items-baseline justify-between gap-3">
       <h1 className="text-3xl font-bold">ثبت تیکت جدید</h1>
-      <Link to={ownTickets} className="py-2 text-sm font-bold text-campus underline">بازگشت به تیکت‌ها</Link>
+      <Link to="/app/tickets" className="py-2 text-sm font-bold text-campus underline">بازگشت به تیکت‌ها</Link>
     </div>
     <ol className="flex flex-wrap gap-2 text-sm" aria-label="مراحل ثبت">
       {steps.map((key) => <li key={key} aria-current={key === step ? 'step' : undefined}
