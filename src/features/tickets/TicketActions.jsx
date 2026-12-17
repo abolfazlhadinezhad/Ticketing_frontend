@@ -53,7 +53,7 @@ export default function TicketActions({ ticket, endpoint, onChange }) {
   const [showTransfer, setShowTransfer] = useState(false)
   const [confirmClose, setConfirmClose] = useState(false)
   const actions = ticket.allowed_actions
-  if (!actions.some((action) => !['REPLY', 'ADD_NOTE', 'FEEDBACK'].includes(action))) return null
+  if (!actions.some((action) => !['REPLY', 'FEEDBACK'].includes(action))) return null
 
   async function run(action, body, text) {
     if (busy || (action === 'status' && !body.status)) return

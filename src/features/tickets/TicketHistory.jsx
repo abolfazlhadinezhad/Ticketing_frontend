@@ -40,7 +40,7 @@ export default function TicketHistory({ endpoint, revision }) {
       <ol className="space-y-5 border-s border-line ps-5">
         {query.data.results.map((event) => <li key={event.id} className="relative space-y-1">
           <span className="absolute -start-[1.63rem] top-2 size-3 rounded-full border-2 border-surface bg-campus" aria-hidden="true" />
-          <p className="font-bold">{event.is_internal && event.kind === 'MESSAGE_ADDED' ? 'ثبت یادداشت داخلی' : labels[event.kind]}</p>
+          <p className="font-bold">{labels[event.kind]}</p>
           <p className="text-xs leading-6 text-muted">
             <time dateTime={event.created_at}>{dateFormat.format(new Date(event.created_at))}</time>
             {event.actor && <> · <bdi>{event.actor.display_name}</bdi></>}

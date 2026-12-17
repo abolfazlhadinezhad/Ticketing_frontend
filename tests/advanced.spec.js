@@ -17,12 +17,12 @@ async function login(page, code) {
   await expect(page.getByRole('heading', { name: code ? 'پنل پشتیبان' : 'پنل دانشجو' })).toBeVisible()
 }
 
-test('protects notes, applies saved replies and preserves feedback when reopening', async ({ browser, page }) => {
+test('sends a saved reply and preserves feedback when reopening', async ({ browser, page }) => {
   test.skip(!password, 'Seed the development accounts and ticket catalog.')
   const context = await browser.newContext()
   const subject = 'تست تکمیلی ' + Date.now()
   const message = 'شرح تکمیلی برای بررسی رسید مشاهده'
-  const note = 'متن محرمانهٔ تیم پشتیبانی'
+  const reply = 'پاسخ تیم پشتیبانی به درخواست'
   const personal = 'پاسخ شخصی ' + Date.now()
   try {
     await page.setViewportSize({ width: 390, height: 844 })
@@ -47,22 +47,22 @@ test('protects notes, applies saved replies and preserves feedback when reopenin
     await staff.getByRole('button', { name: 'پاسخ آمادهٔ جدید' }).click()
     await staff.getByLabel('عنوان', { exact: true }).fill(personal)
     await staff.getByLabel('دسته', { exact: true }).fill('آزمون تکمیلی')
-    await staff.getByLabel('متن پاسخ آماده').fill(note)
+    await staff.getByLabel('متن پاسخ آماده').fill(reply)
     await staff.getByRole('button', { name: 'ذخیرهٔ پاسخ' }).click()
     await expect(staff.getByText('پاسخ آماده ذخیره شد.')).toBeVisible()
     await staff.goto(detail)
     await staff.getByText(message).scrollIntoViewIfNeeded()
-    await staff.getByRole('combobox', { name: 'نوع پیام' }).selectOption('internal')
+    await expect(staff.getByRole('combobox', { name: 'نوع پیام' })).toHaveCount(0)
     await staff.getByRole('button', { name: 'درج پاسخ آماده' }).click()
     await staff.getByLabel('جست‌وجوی پاسخ آماده').fill(personal)
     await staff.getByRole('button', { name: new RegExp(personal) }).click()
-    await expect(staff.getByLabel('متن پیام')).toHaveValue(note)
-    await staff.getByRole('button', { name: 'ثبت یادداشت داخلی' }).click()
-    await expect(staff.getByText('یادداشت داخلی ثبت شد.')).toBeVisible()
+    await expect(staff.getByLabel('متن پیام')).toHaveValue(reply)
+    await staff.getByRole('button', { name: 'ارسال پیام' }).click()
+    await expect(staff.getByText('پیام ارسال شد.')).toBeVisible()
     expect(await staff.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     await page.reload()
     await expect(page.getByText(message)).toBeVisible()
-    await expect(page.getByText(note)).toHaveCount(0)
+    await expect(page.getByText(reply, { exact: true })).toBeVisible()
     await expect(page.getByText(/^مشاهده شد/)).toBeVisible()
     await expect(page.getByRole('combobox', { name: 'نوع پیام' })).toHaveCount(0)
     await page.getByRole('button', { name: 'بستن تیکت', exact: true }).click()

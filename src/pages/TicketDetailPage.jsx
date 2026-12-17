@@ -23,6 +23,8 @@ function TicketDetail({ id }) {
   }
 
   const ticket = query.data
+  const canUseSavedReplies = user.role === 'ADMIN' && user.capabilities.can_view_admin_dashboard ||
+    user.role === 'SUPPORTER' && ticket && !ticket.created_by_me
   return <div className="space-y-5">
     <Link to="/app/tickets" className="inline-flex min-h-11 items-center text-sm font-bold text-campus underline">بازگشت به تیکت‌ها</Link>
     {notice && <Toast message={notice} dismiss={() => setNotice('')} />}
@@ -39,7 +41,7 @@ function TicketDetail({ id }) {
       </header>
       <TicketActions ticket={ticket} endpoint={endpoint} onChange={update} />
       <TicketConversation endpoint={endpoint + 'messages/'} ticketId={id} userId={user.id}
-        canReply={ticket.allowed_actions.includes('REPLY')} canNote={ticket.allowed_actions.includes('ADD_NOTE')}
+        canReply={ticket.allowed_actions.includes('REPLY')} canUseSavedReplies={canUseSavedReplies}
         revision={revision} onChange={update} />
       {(ticket.created_by_me && user.role === 'STUDENT' || user.role === 'ADMIN') &&
         <TicketFeedbackPanel ticket={ticket} endpoint={endpoint + 'feedback/'} revision={revision} onChange={update} />}
