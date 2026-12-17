@@ -1,21 +1,22 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
-import universityLogo from '../assets/university-logo.webp'
+import universityMark from '../assets/university-mark.svg'
 import { useSession } from '../features/auth/use-session.js'
 
 export default function PublicLayout() {
   const { pathname } = useLocation()
-  const { status } = useSession()
+  const { status, user } = useSession()
   const signedIn = status === 'authenticated'
+  const canCreateTicket = signedIn && user?.role === 'STUDENT' && user.capabilities.can_create_ticket
   const navClass = 'inline-flex min-h-11 items-center whitespace-nowrap rounded-sm px-1 text-sm font-bold text-muted hover:text-campus aria-[current=page]:text-campus aria-[current=page]:underline aria-[current=page]:underline-offset-8'
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="university-background flex min-h-dvh flex-col">
       <a href="#main" className="sr-only z-20 rounded-lg bg-surface px-4 py-2 focus:not-sr-only focus:absolute focus:start-4 focus:top-4">
         رفتن به محتوای اصلی
       </a>
       <header className="border-b border-line bg-surface">
         <div className="mx-auto grid min-h-20 max-w-6xl grid-cols-[1fr_auto] items-center gap-x-3 px-5 py-3 sm:px-8 lg:grid-cols-[1fr_auto_1fr] lg:gap-x-6">
           <Link to="/" className="flex min-h-11 items-center gap-2 rounded-sm sm:gap-3">
-            <img src={universityLogo} alt="" width="128" height="149" className="h-11 w-9 shrink-0 object-contain sm:h-12 sm:w-10" />
+            <img src={universityMark} alt="" width="96" height="112" className="h-10 w-9 shrink-0 object-contain sm:h-11 sm:w-10" />
             <span>
               <span className="block text-sm leading-6 font-bold sm:text-base">سامانهٔ پشتیبانی</span>
               <span className="block text-xs leading-5 text-muted">دانشگاه صنعتی نوشیروانی بابل</span>
@@ -23,8 +24,13 @@ export default function PublicLayout() {
           </Link>
           <nav aria-label="ناوبری اصلی" className="col-span-2 row-start-2 mt-2 flex flex-wrap gap-x-4 border-t border-line pt-1 sm:gap-x-6 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:border-0 lg:pt-0">
             <NavLink end to="/" className={navClass}>صفحهٔ اصلی</NavLink>
-            <a href="/#frequently-asked" className={navClass}>سؤالات متداول</a>
-            <NavLink to="/faq" className={navClass}>آرشیو</NavLink>
+            <NavLink to="/faq" className={navClass}>آرشیو سؤالات متداول</NavLink>
+            {canCreateTicket && (
+              <Link to="/app/tickets/new" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-parchment px-3 text-sm font-bold text-campus hover:bg-copper/55">
+                <span aria-hidden="true" className="text-lg leading-none">+</span>
+                ثبت تیکت
+              </Link>
+            )}
           </nav>
           {pathname !== '/login' && pathname !== '/login/' && (
             <Link to={signedIn ? '/app' : '/login'} className="col-start-2 row-start-1 inline-flex min-h-11 items-center justify-self-end rounded-xl bg-campus px-3 text-sm font-bold text-surface hover:bg-campus-deep sm:px-5 lg:col-start-3">
@@ -43,6 +49,7 @@ export default function PublicLayout() {
             <Link to="/" className={navClass}>خانه</Link>
             <Link to="/faq" className={navClass}>آرشیو سؤال‌ها</Link>
             <a href="/#guide" className={navClass}>راهنمای استفاده</a>
+            <a href="https://github.com/abolfazlhadinezhad/Ticketing_frontend/blob/main/docs/assets/campus/README.md" className={navClass}>منابع تصاویر</a>
           </nav>
         </div>
       </footer>

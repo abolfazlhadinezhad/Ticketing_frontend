@@ -71,6 +71,12 @@
   pointer-events: none;
 }
 
+.university-background {
+  background-image:
+    radial-gradient(ellipse at 50% 30%, var(--color-paper) 35%, transparent 90%),
+    url("./assets/campus-pattern.svg");
+}
+
 .analytics-meter::-webkit-meter-bar {
   border: 0;
   background: var(--color-paper);

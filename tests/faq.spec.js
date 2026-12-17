@@ -6,33 +6,29 @@ const faqPath = '/faq/reporting-a-technical-problem'
 const technicalQuestion = 'برای گزارش مشکل یک سامانه چه جزئیاتی لازم است؟'
 const password = process.env.TICKETING_DEMO_PASSWORD
 
-test('shows real featured questions and supports desktop controls and mobile swipes', async ({ browser, page }) => {
+test('shows three real featured questions at once and links to the full archive on mobile', async ({ page }) => {
   await page.goto('/')
-  const carousel = page.getByRole('group', { name: 'سؤال‌های منتخب' })
-  await expect(carousel.getByRole('status')).toHaveText('۱ از ۳')
-  await carousel.getByRole('button', { name: 'سؤال بعدی' }).press('Enter')
-  await expect(carousel.getByRole('heading', { name: technicalQuestion })).toBeVisible()
-  await carousel.getByRole('button', { name: 'سؤال قبلی' }).click()
-  await expect(carousel.getByRole('status')).toHaveText('۱ از ۳')
+  const featured = page.getByRole('region', { name: 'سؤالات منتخب' })
+  const cards = featured.getByRole('article')
+  await expect(cards).toHaveCount(3)
+  await expect(featured.getByRole('heading', { name: technicalQuestion })).toBeVisible()
 
-  const mobile = await browser.newContext({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true })
-  try {
-    const phone = await mobile.newPage()
-    await phone.goto('/')
-    const slides = phone.getByRole('group', { name: 'سؤال‌های منتخب' })
-    await expect(slides.getByRole('status')).toHaveText('۱ از ۳')
-    await slides.evaluate((element) => {
-      const touch = (clientX) => new Touch({ identifier: 1, target: element, clientX, clientY: 200 })
-      element.dispatchEvent(new TouchEvent('touchstart', { touches: [touch(90)], bubbles: true }))
-      element.dispatchEvent(new TouchEvent('touchend', { changedTouches: [touch(215)], bubbles: true }))
-    })
-    await expect(slides.getByRole('heading', { name: technicalQuestion })).toBeVisible()
-    await slides.getByRole('link', { name: 'مشاهدهٔ سؤال' }).tap()
-    await expect(phone.getByRole('heading', { level: 1, name: technicalQuestion })).toBeVisible()
-    expect(await phone.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-  } finally {
-    await mobile.close()
-  }
+  await page.setViewportSize({ width: 360, height: 800 })
+  await expect(cards).toHaveCount(3)
+  await featured.getByRole('link', { name: 'مشاهدهٔ همهٔ سؤالات متداول' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'آرشیو سؤالات متداول' })).toBeVisible()
+})
+
+test('fills featured slots with published questions without repeating a card', async ({ page }) => {
+  await page.route('**/api/v1/faq/posts/featured/?page_size=3', async (route) => {
+    const response = await route.fetch()
+    const data = await response.json()
+    await route.fulfill({ response, json: { ...data, results: data.results.slice(0, 1) } })
+  })
+  await page.goto('/')
+  const questions = page.getByRole('region', { name: 'سؤالات منتخب' }).getByRole('heading', { level: 3 })
+  await expect(questions).toHaveCount(3)
+  expect(new Set(await questions.allTextContents()).size).toBe(3)
 })
 
 test('filters and searches the archive, retrieves a detail and handles a missing post', async ({ page }) => {

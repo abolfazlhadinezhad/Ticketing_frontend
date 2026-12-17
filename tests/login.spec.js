@@ -46,6 +46,9 @@ test.describe('university sign-in against the backend', () => {
     const refresh = (await page.context().cookies()).find(({ name }) => name === 'ticketing_refresh')
     expect(refresh).toMatchObject({ httpOnly: true, sameSite: 'Lax', path: '/api/v1/auth/' })
     await expect(page.getByRole('navigation', { name: 'پنل کاربری' }).getByText('داشبورد مدیریت')).toHaveCount(0)
+    await page.goto('/')
+    await page.getByRole('navigation', { name: 'ناوبری اصلی' }).getByRole('link', { name: 'ثبت تیکت' }).click()
+    await expect(page.getByRole('heading', { name: 'ثبت تیکت جدید' })).toBeVisible()
     await expectAdminDenied(page, true)
   })
 
@@ -62,6 +65,10 @@ test.describe('university sign-in against the backend', () => {
     await expect(page.getByRole('heading', { name: 'پنل پشتیبان' })).toBeVisible()
     const newRefresh = (await page.context().cookies()).find(({ name }) => name === 'ticketing_refresh').value
     expect(newRefresh).not.toEqual(oldRefresh)
+    await page.goto('/')
+    await expect(page.getByRole('link', { name: 'پنل کاربری' })).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'ناوبری اصلی' }).getByRole('link', { name: 'ثبت تیکت' })).toHaveCount(0)
+    await page.getByRole('link', { name: 'پنل کاربری' }).click()
     await page.getByRole('button', { name: 'خروج', exact: true }).click()
     await expect(page).toHaveURL(/\/login$/)
     await page.goto('/app')
