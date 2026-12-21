@@ -1,0 +1,75 @@
+name: Frontend CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Ticketing-Frontend
+      - uses: actions/checkout@v4
+        with:
+          repository: abolfazlhadinezhad/Ticketing_Backend
+          ref: main
+          path: Ticketing-Backend
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: Ticketing-Frontend/package-lock.json
+      - name: Lint, unit tests and production build
+        working-directory: Ticketing-Frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run test:unit
+          npm run build
+      - name: Install Chromium
+        working-directory: Ticketing-Frontend
+        run: npx playwright install --with-deps chromium
+      - name: Configure isolated demo environment
+        run: |
+          python3 - <<'PY'
+          import os
+          import secrets
+          entry = '/' + secrets.token_urlsafe(32)
+          password = 'Demo!' + secrets.token_urlsafe(24)
+          values = {
+              'POSTGRES_PASSWORD': secrets.token_urlsafe(24),
+              'DJANGO_SECRET_KEY': secrets.token_urlsafe(48),
+              'DJANGO_JWT_SECRET': secrets.token_urlsafe(48),
+              'ADMIN_ENTRY_PATH': entry,
+              'TICKETING_E2E_ADMIN_ENTRY': entry,
+              'TICKETING_DEMO_PASSWORD': password,
+              'TICKETING_E2E_ADMIN_PASSWORD': password,
+              'DJANGO_DEBUG': '1',
+              'DJANGO_SECURE_COOKIES': '0',
+              'TICKETING_TEST_URL': 'http://127.0.0.1:8080',
+          }
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as env:
+              for name, value in values.items():
+                  if name.endswith(('PASSWORD', 'KEY', 'SECRET', 'ENTRY', 'PATH')):
+                      print(f'::add-mask::{value}')
+                  env.write(f'{name}={value}\n')
+          PY
+      - name: Start stack and seed synthetic data
+        working-directory: Ticketing-Backend
+        run: |
+          docker compose up --build -d --wait
+          docker compose exec -T -e TICKETING_DEMO_PASSWORD backend python manage.py seed_demo_data
+      - name: Browser integration tests
+        working-directory: Ticketing-Frontend
+        run: npm run test:e2e -- --workers=1
+      - name: Clean up test stack
+        if: always()
+        working-directory: Ticketing-Backend
+        run: docker compose down --volumes
