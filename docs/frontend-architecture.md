@@ -1,44 +1,29 @@
 # معماری فرانت‌اند تیکتینگ
 
-## وضعیت فاز صفر
+## وضعیت نسخهٔ نهایی
 
-مخزن محلی `E:/PROJECTS/Ticketing/Ticketing_Frontend` در آغاز ممیزی روی `main` و همگام با `origin/main` در `0303005` بود. صفحهٔ فعلی از `src/main.jsx` و `src/App.jsx` راه‌اندازی می‌شود. `index.html` زبان فارسی و جهت راست‌چین دارد. `src/index.css` تنظیم Tailwind 4 و فونت محلی Yekan Bakh FaNum در وزن ۴۰۰ و ۷۰۰ را دارد. پوشهٔ `fonts/` فایل‌های کامل Yekan Bakh و Modam را نگهداری می‌کند.
+رابط از `src/main.jsx` و `src/App.jsx` راه‌اندازی می‌شود. `index.html` زبان فارسی و جهت راست‌چین دارد. `src/index.css` تنظیم Tailwind 4 و فونت محلی Yekan Bakh FaNum را دارد. React 19، Vite 8، Tailwind 4، React Router و ESLint 10 در فایل وابستگی و lockfile تعریف شده‌اند. `tests` پوشهٔ Playwright و `tests-unit` تست‌های Node است.
 
-`package.json` و `package-lock.json` React 19، React DOM، Vite 8، Tailwind 4 و ESLint 10 را تعریف می‌کنند. کانفیگ‌های React و Tailwind در Vite فعال‌اند. lint و build پایه موفق‌اند. خروجی build، وابستگی‌های نصب‌شده و پنج مهارت محلی نادیده گرفته می‌شوند. صفحهٔ فعلی نقطهٔ شروع است. Router، فرم ورود، لایهٔ API، صفحات محصول و تست خودکار رابط هنوز وجود ندارند.
-
-## ساختار پیشنهادی
+## ساختار واقعی
 
 ```text
 src/
 ├── main.jsx
+├── App.jsx              # BrowserRouter و routeها
 ├── index.css
-├── app/
-│   ├── App.jsx
-│   ├── routes.jsx
-│   └── providers.jsx
-├── components/
-│   ├── ui/              # Button, Dialog, Input, Select, StatusBadge
-│   └── shared/          # Pagination, EmptyState, ErrorState, FilePicker
-├── layouts/             # PublicLayout, WorkspaceLayout, AdminLayout
-├── pages/               # اجزای ورودی route و ترکیب featureها
+├── components/          # ui، UniversityServices، TicketCreateLink
+├── layouts/             # PublicLayout و WorkspaceLayout
+├── pages/               # اجزای ورودی route و ترکیب قابلیت‌ها
 ├── features/
 │   ├── auth/
-│   ├── catalog/
 │   ├── tickets/
 │   ├── faq/
-│   ├── notifications/
-│   ├── feedback/
 │   └── analytics/
-├── services/
-│   ├── api-client.js
-│   ├── auth-session.js
-│   └── download.js
-└── lib/                 # نمایش تاریخ، اعداد و ابزارهای مشترک
+├── services/            # api-client.js و auth-session.js
+└── assets/
 ```
 
-`app/` مسیرها و providerهای سراسری را تعریف می‌کند. Page پارامتر route و query string را می‌خواند و featureهای لازم را کنار هم قرار می‌دهد. هر feature، فراخوانی endpoint، فرم‌ها و کامپوننت‌های مرتبط با دامنهٔ خود را دارد. `components/` فاقد قواعد دامنه‌ای است؛ صفحه و feature برای وضعیت‌های مخصوص تیکت یا FAQ روی این اجزا ترکیب می‌شوند. `services/` پیاده‌سازی مشترک Fetch، session، درخواست فایل و خطای استاندارد را فراهم می‌کند.
-
-state فرم و باز و بسته‌بودن اجزا محلی می‌ماند. state قابل اشتراک فیلتر، صفحه، scope و عبارت جست‌وجو در URL نگهداری می‌شود. Context مشترک برای session و شمارندهٔ اعلان کافی است. ابتدا درخواست‌ها در سطح feature سازمان‌دهی می‌شوند. افزودن کتابخانهٔ مدیریت داده به نیاز واقعی فاز اجرا وابسته است. React Router به‌عنوان وابستگی مسیریابی در فاز مربوط ارزیابی، نصب و پین می‌شود.
+`App.jsx` مسیرهای سراسری را تعریف می‌کند. صفحه پارامتر route و query string را می‌خواند و قابلیت‌های مرتبط را کنار هم قرار می‌دهد. `components/ui` اجزای مشترک رابط و `services` پیاده‌سازی Fetch، نشست، درخواست فایل و خطای استاندارد را فراهم می‌کنند. state فرم و باز و بسته‌بودن اجزا محلی می‌ماند. فیلترهای قابل اشتراک و عبارت جست‌وجو در URL نگهداری می‌شوند. نشست در store مشترک با `useSyncExternalStore` نگه‌داری می‌شود. درخواست‌ها از طریق سرویس مشترک و قابلیت‌ها انجام می‌شوند.
 
 ## مسیرها و دسترسی
 
