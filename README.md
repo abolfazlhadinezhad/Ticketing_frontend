@@ -4,7 +4,18 @@
 
 # سامانهٔ تیکتینگ دانشگاه صنعتی نوشیروانی بابل
 
+[![Frontend CI](https://github.com/abolfazlhadinezhad/Ticketing_frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/abolfazlhadinezhad/Ticketing_frontend/actions/workflows/ci.yml) [![Backend CI](https://github.com/abolfazlhadinezhad/Ticketing_Backend/actions/workflows/ci.yml/badge.svg)](https://github.com/abolfazlhadinezhad/Ticketing_Backend/actions/workflows/ci.yml)
+
 این سامانه برای پیدا کردن پاسخ پرسش‌های پرتکرار و پیگیری درخواست‌های دانشگاهی ساخته شده است. کاربر می‌تواند راهنمای عمومی را بخواند یا درخواست را به بخش مسئول بفرستد و پاسخ، وضعیت و سابقهٔ رسیدگی را در همان تیکت دنبال کند. رابط فارسی، راست‌چین و واکنش‌گراست و از فونت محلی **یکان‌بخ** استفاده می‌کند.
+
+[گزارش جامع اسپرینت سوم (PDF)](https://github.com/abolfazlhadinezhad/Ticketing_Backend/blob/main/docs/sprint-3-report-fa.pdf) · [معیارهای پذیرش و گزارش فعالیت](https://github.com/abolfazlhadinezhad/Ticketing_Backend/blob/main/docs/sprint-3.md) · [نتایج آزمون](https://github.com/abolfazlhadinezhad/Ticketing_Backend/blob/main/docs/testing.md)
+
+| عضو تیم | مسئولیت |
+| --- | --- |
+| حسین مفیدی | بک‌اند |
+| ابوالفضل هادی نژاد کریمی | فرانت‌اند |
+| یاسین واحدیان | فرانت‌اند |
+| امیرحسین حمیدی | فرانت‌اند |
 
 [نمای سایت](#نمای-سایت) · [راهنمای استفاده](#راهنمای-استفاده) · [پنل مدیر](#پنل-مدیر) · [مسیر ارائه](#مسیر-ارائه) · [اجرای محلی](#اجرای-محلی) · [پایگاه داده](#پایگاه-داده) · [توسعه و آزمون](#توسعه-و-آزمون)
 
@@ -103,6 +114,7 @@
 2. با حساب دانشجوی آزمایشی وارد شوید، مسیر و اولویت را انتخاب کنید و از پیش‌نمایش به ثبت نهایی برسید.
 3. با حساب پشتیبان صف تیکت‌ها را نشان دهید، یک تیکت را باز کنید و با درج پاسخ آماده به دانشجو پاسخ دهید.
 4. نمای داشبورد مدیر و گزارش بازخورد را نشان دهید. برای نمایش فرم ورود مدیر از تصویر همین مستند استفاده کنید تا آدرس خصوصی در ارائه نمایش داده نشود.
+5. یک تیکت را از دید دانشجو ببندید و بازخورد ثبت کنید. محدودیت بازکردن لینک تیکت توسط کاربر دیگر یا ورود غیرمجاز به داشبورد را نشان دهید.
 
 ## اجرای محلی
 
@@ -205,6 +217,8 @@ npm run test:e2e
 <div dir="rtl">
 
 تست‌های ورود و گردش واقعی تیکت به حساب‌های seed و ورودی‌های محیطی آزمون نیاز دارند. برای تفکیک نمونه‌ها از دادهٔ کاری، تست‌های جامع را روی محیط آزمایشی اجرا کنید. [راهنمای توسعه و آزمون](docs/development.md)
+
+در بررسی نهایی lint، build، دو آزمون واحد و ۱۷ آزمون انتها به انتها موفق بودند. GitHub Actions هر بار فرانت‌اند را به بک‌اند واقعی و PostgreSQL با دادهٔ آزمایشی متصل می‌کند. مسیر استقرار آینده با HTTPS در [راهنمای VPS](https://github.com/abolfazlhadinezhad/Ticketing_Backend/blob/main/docs/deployment.md) قرار دارد.
 
 [معماری و مسیریابی](docs/frontend-architecture.md) · [اتصال به API](docs/api-integration.md) · [مستندات و اجرای بک‌اند](https://github.com/abolfazlhadinezhad/Ticketing_Backend) · [منابع تصاویر دانشگاه](docs/assets/campus/README.md)
 
