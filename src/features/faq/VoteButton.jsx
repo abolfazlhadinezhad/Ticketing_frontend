@@ -1,6 +1,9 @@
 import { useState } from 'react'
+
+import { changeFaqVote } from '../../api/faq.api.js'
+
 import StatusMessage from '../../components/ui/StatusMessage.jsx'
-import { changeFaqVote, faqError } from './faq-api.js'
+import { faqError } from './faq-utils.js'
 
 function formatCount(count) {
   return count.toLocaleString('fa-IR') + ' رأی مثبت'
@@ -32,8 +35,14 @@ export default function VoteButton({ answer, signedIn, onVoted }) {
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-3 text-sm text-muted">
         {!answer.viewer_is_author && (
-          <button type="button" aria-pressed={voted} aria-label="رأی مثبت" disabled={pending} onClick={vote}
-            className="min-h-11 rounded-xl border border-campus/35 px-3 font-bold text-campus hover:bg-paper aria-pressed:bg-campus aria-pressed:text-surface disabled:opacity-60">
+          <button
+            type="button"
+            aria-pressed={voted}
+            aria-label="رأی مثبت"
+            disabled={pending}
+            onClick={vote}
+            className="min-h-11 rounded-xl border border-campus/35 px-3 font-bold text-campus hover:bg-paper aria-pressed:bg-campus aria-pressed:text-surface disabled:opacity-60"
+          >
             {pending ? 'در حال ثبت رأی…' : voted ? 'پس‌گرفتن رأی' : 'رأی مثبت'}
           </button>
         )}

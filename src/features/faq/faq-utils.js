@@ -1,0 +1,22 @@
+export function faqPath(slug) {
+  return '/faq/' + encodeURIComponent(slug)
+}
+
+export function faqError(error) {
+  if (error?.status === 404) return 'محتوای موردنظر پیدا نشد یا دیگر در دسترس نیست.'
+  if (error?.status === 401) return 'برای ادامه دوباره وارد سامانه شوید.'
+  if (error?.code === 'self_vote') return 'امکان رأی‌دادن به پاسخ خودتان وجود ندارد.'
+  if (error?.status === 403) return 'حساب شما مجوز انجام این کار را ندارد.'
+  if (error?.status === 413) return 'حجم فایل‌های ارسالی بیش از حد مجاز است.'
+  const uploadErrors = {
+    invalid_extension: 'پسوند یکی از فایل‌ها مجاز نیست.',
+    invalid_content: 'محتوای یکی از فایل‌ها با فرمت مجاز سازگار نیست.',
+    invalid_size: 'حجم یکی از فایل‌ها نامعتبر است.',
+    too_many_files: 'تعداد فایل‌ها بیش از حد مجاز است.',
+    empty: 'فایل خالی قابل ارسال نیست.',
+  }
+  const uploadCode = error?.fields?.attachments?.[0]?.code
+  if (uploadCode) return uploadErrors[uploadCode] || 'فایل‌های پیوست را بررسی کنید.'
+  if (error?.code === 'invalid_page') return 'این شمارهٔ صفحه وجود ندارد.'
+  return 'ارتباط با سامانه برقرار نشد. دوباره تلاش کنید.'
+}

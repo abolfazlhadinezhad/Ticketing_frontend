@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { apiRequest } from '../src/services/api-client.js'
+import { apiRequest } from '../src/api/client.js'
 
 test('sends same-origin cookies and the required security headers', async (t) => {
   const backend = t.mock.method(globalThis, 'fetch', async () => (

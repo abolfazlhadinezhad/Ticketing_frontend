@@ -1,15 +1,21 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
+
+import { checkAdminAccess, startSession } from '../../api/auth.api.js'
+
 import Button from '../../components/ui/Button.jsx'
 import StatusMessage from '../../components/ui/StatusMessage.jsx'
-import { checkAdminAccess, startSession } from '../../services/auth-session.js'
 import { useSession } from './use-session.js'
 
 export function RequireSession() {
   const { status } = useSession()
   const { pathname, search } = useLocation()
   if (status === 'loading') {
-    return <main className="mx-auto max-w-lg p-6"><StatusMessage>در حال بررسی نشست…</StatusMessage></main>
+    return (
+      <main className="mx-auto max-w-lg p-6">
+        <StatusMessage>در حال بررسی نشست…</StatusMessage>
+      </main>
+    )
   }
   if (status === 'unavailable') {
     return (
@@ -19,7 +25,14 @@ export function RequireSession() {
       </main>
     )
   }
-  if (status === 'guest') return <Navigate to="/login" replace state={{ from: pathname + search }} />
+  if (status === 'guest')
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: pathname + search }}
+      />
+    )
   return <Outlet />
 }
 
@@ -29,6 +42,7 @@ export function RequireAdministrator() {
   const userId = user?.id
   const [verification, setVerification] = useState(null)
   const [attempt, setAttempt] = useState(0)
+  // The backend verifies the administrator session independently of the visible role.
   useEffect(() => {
     if (!administrator) return
     const controller = new AbortController()
@@ -46,7 +60,10 @@ export function RequireAdministrator() {
     return (
       <section className="space-y-4">
         <StatusMessage error>حساب شما به این بخش دسترسی ندارد.</StatusMessage>
-        <Link className="inline-flex min-h-11 items-center font-bold text-campus underline" to="/app">
+        <Link
+          className="inline-flex min-h-11 items-center font-bold text-campus underline"
+          to="/app"
+        >
           بازگشت به پنل
         </Link>
       </section>

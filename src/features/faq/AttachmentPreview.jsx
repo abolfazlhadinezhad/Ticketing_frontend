@@ -10,7 +10,13 @@ function LocalThumbnail({ file }) {
     if (preview) preview.src = url
     return () => URL.revokeObjectURL(url)
   }, [file])
-  return <img ref={img} alt="" className="size-11 shrink-0 rounded object-cover" />
+  return (
+    <img
+      ref={img}
+      alt=""
+      className="size-11 shrink-0 rounded object-cover"
+    />
+  )
 }
 
 export default function AttachmentPreview({ item, onRemove }) {
@@ -29,13 +35,27 @@ export default function AttachmentPreview({ item, onRemove }) {
   return (
     <li className="rounded-xl border border-line bg-paper px-3 py-1.5">
       {item.download_url ? (
-        <a href={item.download_url} download className="flex min-h-11 items-center gap-3 rounded-sm text-campus hover:underline">
-          {contents}<span className="text-sm font-bold">دانلود</span>
+        <a
+          href={item.download_url}
+          download
+          className="flex min-h-11 items-center gap-3 rounded-sm text-campus hover:underline"
+        >
+          {contents}
+          <span className="text-sm font-bold">دانلود</span>
         </a>
       ) : (
         <div className="flex min-h-11 items-center gap-2">
           {contents}
-          {onRemove && <button type="button" className="min-h-11 px-2 text-sm font-bold text-alert hover:underline" onClick={onRemove} aria-label={'حذف ' + name}>حذف</button>}
+          {onRemove && (
+            <button
+              type="button"
+              className="min-h-11 px-2 text-sm font-bold text-alert hover:underline"
+              onClick={onRemove}
+              aria-label={'حذف ' + name}
+            >
+              حذف
+            </button>
+          )}
         </div>
       )}
     </li>

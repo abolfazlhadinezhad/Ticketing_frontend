@@ -4,7 +4,12 @@ export default function TextField({ label, hint, error, ...inputProps }) {
   const id = useId()
   return (
     <div className="space-y-2">
-      <label htmlFor={id} className="block text-sm font-bold">{label}</label>
+      <label
+        htmlFor={id}
+        className="block text-sm font-bold"
+      >
+        {label}
+      </label>
       <input
         {...inputProps}
         id={id}
@@ -12,8 +17,22 @@ export default function TextField({ label, hint, error, ...inputProps }) {
         aria-describedby={error ? `${id}-error` : hint ? `${id}-hint` : undefined}
         className="block min-h-12 w-full rounded-xl border border-line bg-surface px-3 text-base outline-campus aria-invalid:border-alert"
       />
-      {error && <p id={`${id}-error`} className="text-sm leading-6 text-alert">{error}</p>}
-      {!error && hint && <p id={`${id}-hint`} className="text-sm leading-6 text-muted">{hint}</p>}
+      {error && (
+        <p
+          id={`${id}-error`}
+          className="text-sm leading-6 text-alert"
+        >
+          {error}
+        </p>
+      )}
+      {!error && hint && (
+        <p
+          id={`${id}-hint`}
+          className="text-sm leading-6 text-muted"
+        >
+          {hint}
+        </p>
+      )}
     </div>
   )
 }
