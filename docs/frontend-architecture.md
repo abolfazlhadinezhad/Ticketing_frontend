@@ -9,21 +9,46 @@
 ```text
 src/
 ├── main.jsx
-├── App.jsx              # BrowserRouter و routeها
-├── index.css
-├── components/          # ui، UniversityServices، TicketCreateLink
-├── layouts/             # PublicLayout و WorkspaceLayout
-├── pages/               # اجزای ورودی route و ترکیب قابلیت‌ها
+├── App.jsx              # راه‌اندازی نشست و تعریف routeها
+├── index.css            # Tailwind و فونت‌های محلی
+├── api/
+│   ├── client.js       # HTTP، خطا، multipart و pagination
+│   ├── auth.api.js     # نشست، CSRF و refresh
+│   ├── tickets.api.js
+│   ├── catalog.api.js
+│   ├── faq.api.js
+│   ├── notifications.api.js
+│   ├── reporting.api.js
+│   └── audit.api.js
+├── components/
+│   ├── common/        # Pagination و پیوندهای مشترک
+│   └── ui/            # Button، TextField، Toast، StatusMessage و styles
+├── hooks/              # use-api-query.js
+├── layouts/            # PublicLayout، WorkspaceLayout
+├── pages/
+│   ├── public/        # خانه، آرشیو و جزئیات FAQ
+│   ├── auth/          # ورود و تغییر رمز
+│   ├── tickets/       # ایجاد، فهرست، جزئیات و پاسخ آماده
+│   ├── workspace/     # نمای کلی و اعلان
+│   └── admin/         # داشبورد و گزارش عملیات
 ├── features/
-│   ├── auth/
-│   ├── tickets/
-│   ├── faq/
-│   └── analytics/
-├── services/            # api-client.js و auth-session.js
+│   ├── auth/          # guardها، نقش، پیام خطا و useSession
+│   ├── tickets/       # مکالمه، عمل، تاریخچه، فایل و انتخاب مسیر
+│   ├── faq/           # کارت، رأی، فرم پاسخ و ابزارهای نمایش
+│   └── admin/         # AnalyticsDashboard
+├── utils/              # قالب تاریخ مشترک
 └── assets/
 ```
 
-`App.jsx` مسیرهای سراسری را تعریف می‌کند. صفحه پارامتر route و query string را می‌خواند و قابلیت‌های مرتبط را کنار هم قرار می‌دهد. `components/ui` اجزای مشترک رابط و `services` پیاده‌سازی Fetch، نشست، درخواست فایل و خطای استاندارد را فراهم می‌کنند. state فرم و باز و بسته‌بودن اجزا محلی می‌ماند. فیلترهای قابل اشتراک و عبارت جست‌وجو در URL نگهداری می‌شوند. نشست در store مشترک با `useSyncExternalStore` نگه‌داری می‌شود. درخواست‌ها از طریق سرویس مشترک و قابلیت‌ها انجام می‌شوند.
+`App.jsx` مسیرهای سراسری را تعریف می‌کند. صفحه پارامتر route و query string را می‌خواند و قابلیت‌های مرتبط را کنار هم قرار می‌دهد. اجزای `components/ui` و `components/common` بین حوزه‌ها مشترک‌اند. `features/tickets/ticket-utils.js` فقط برچسب‌های وضعیت، اولویت و پیام خطای تیکت را دارد. `route-options.js` انتخاب‌های وابسته و بارگیری کاتالوگ را مدیریت می‌کند.
+
+## API و state
+
+صفحه یا کامپوننت، تابع نام‌دار حوزه را از `api/` وارد می‌کند. تابع مسیر و روش HTTP، بدنه و پارامترها را می‌سازد. `client.js` تنها نقطهٔ Fetch و XMLHttpRequest است. `auth.api.js` ذخیرهٔ access در حافظه، قفل تغییر cookie، refresh یکپارچه و retry پس از انقضا را دارد. `useSession` از `useSyncExternalStore` برای مشاهدهٔ snapshot نشست استفاده می‌کند. UI به refresh cookie دسترسی مستقیم ندارد. `RouteGuards` وضعیت نشست و بررسی مستقل مدیر را به rendering و redirect تبدیل می‌کند.
+
+`useApiQuery(request, params, options)` وضعیت loading/ready/error، داده، لغو با AbortController و تلاش دوباره را مدیریت می‌کند. هر ورودی سریال‌پذیر و تابع API به همراه viewer هویت درخواست را مشخص می‌کند. `enabled` اجرای وابسته، `revision` تازه‌سازی بعد از mutation، و `signedIn` personalization را کنترل می‌کند. در retry و revision دادهٔ فعلی تا دریافت نتیجه حفظ می‌شود. در تغییر کلید، نتیجهٔ قبلی به UI جدید تعلق ندارد. state فرم‌، باز بودن پنل‌ها و progress محلی است. فیلترهای قابل اشتراک و عبارت جست‌وجو در URL نگه‌داری می‌شوند.
+
+جهت وابستگی: `App → pages/layouts → features/components/hooks → api → client`. ماژول حوزه می‌تواند از `auth.api.js` برای درخواست محافظت‌شده استفاده کند. `api/` هیچ import از صفحه یا کامپوننت ندارد. فقط URLهای تصویر و دانلود عمومی از دادهٔ سرور مستقیماً به عنصر HTML داده می‌شوند.
 
 ## مسیرها و دسترسی
 
@@ -50,7 +75,7 @@ Guard مسیریابی بعد از bootstrap session تصمیم می‌گیرد.
 
 مکالمه نقش نویسندهٔ هر پیام را کنار نام او نشان می‌دهد. رسید مشاهده فقط برای پیام دیگران که در محدودهٔ دید وارد می‌شود ثبت می‌شود. بازگشایی و فرم امتیاز از `allowed_actions` بک‌اند استفاده می‌کنند. داشبورد مدیر کارت‌ها و نمودارهای خوانا را از گزارش دوره‌ای سرور می‌سازد.
 
-کامپوننت‌های `src/features/faq` کارت‌های سؤال منتخب و آرشیو، جست‌وجو، صفحه‌بندی، کارت پاسخ، رأی، فرم و پیش‌نمایش پیوست را فراهم می‌کنند. `useFaqQuery` درخواست‌های قدیمی را هنگام تعویض فیلتر، صفحه یا نشست لغو می‌کند. خواندن دادهٔ عمومی مستقل از نشست است. پاسخ‌های منتشرنشدهٔ کاربر از درخواست احراز هویت‌شده خوانده می‌شوند.
+کامپوننت‌های `src/features/faq` کارت‌های سؤال منتخب و آرشیو، جست‌وجو، صفحه‌بندی، کارت پاسخ، رأی، فرم و پیش‌نمایش پیوست را فراهم می‌کنند. `useApiQuery` درخواست‌های قدیمی را هنگام تعویض فیلتر، صفحه یا نشست لغو می‌کند. خواندن دادهٔ عمومی مستقل از نشست است. پاسخ‌های منتشرنشدهٔ کاربر از درخواست احراز هویت‌شده خوانده می‌شوند.
 
 ## RTL، دسترس‌پذیری و مهارت‌های پروژه
 
@@ -60,4 +85,4 @@ Guard مسیریابی بعد از bootstrap session تصمیم می‌گیرد.
 - در فرم‌ها label و پیام خطا به input وصل می‌شوند. focus با کیبورد قابل دیدن است و دیالوگ پس از بسته‌شدن focus را برمی‌گرداند. سؤال‌های صفحهٔ اصلی با پیوند مستقیم به جزئیات و آرشیو در دسترس‌اند. رنگ تنها نشانهٔ وضعیت تیکت نیست. در عرض کم، پیام‌ها، فرم و فهرست بدون اسکرول افقی ناخواسته نمایش داده می‌شوند.
 - هر صفحه حالت loading، empty، validation error، no access و خطای قابل بازیابی را متناسب با دامنهٔ خود دارد. هنگام دریافت داده، ساختار صفحه پایدار می‌ماند و خطاهای mutation کنار اقدام یا فیلد مربوط ظاهر می‌شوند.
 
-جریان API و سیاست session در [راهنمای یکپارچگی](api-integration.md) آمده‌اند.
+جریان API و سیاست session در [راهنمای یکپارچگی](api-integration.md)، [مرجع API](api-reference.md) و [جریان قابلیت‌ها](feature-flows.md) آمده‌اند. قواعد پیاده‌سازی در [راهنمای سورس](coding-guidelines.md) ثبت شده‌اند.

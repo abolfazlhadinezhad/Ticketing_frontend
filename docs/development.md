@@ -25,3 +25,7 @@ npm run test:e2e -- --workers=1
 Workflow فرانت‌اند دو مخزن را در کنار هم checkout می‌کند، با `npm ci` وابستگی‌های پین‌شده را نصب می‌کند، lint و build و دو تست واحد را اجرا می‌کند و PostgreSQL، Django و Nginx را به کمک Compose بالا می‌آورد. رمزهای تصادفی دادهٔ ساختگی و مسیر مدیر فقط در محیط همان job تولید می‌شوند. Playwright هر ۱۷ سناریو را با یک worker اجرا و محیط آزمایشی را پاک می‌کند.
 
 برای اجرای محلی با Chrome نصب‌شده می‌توان `TICKETING_BROWSER_CHANNEL=chrome` را تنظیم کرد. برای تست کامل مدیر، `TICKETING_E2E_ADMIN_ENTRY` و `TICKETING_E2E_ADMIN_PASSWORD` لازم‌اند. برای تمام حساب‌های seed مقدار `TICKETING_DEMO_PASSWORD` را مطابق رمز زمان seed مشخص کنید. [گزارش آزمون اسپرینت سوم](https://github.com/abolfazlhadinezhad/Ticketing_Backend/blob/main/docs/testing.md)
+
+## قالب‌بندی سورس
+
+برای بررسی یکدستی سورس JavaScript و JSX دستور `npm run format:check` و برای اعمال قالب‌بندی دستور `npm run format` را اجرا کنید. ESLint با `npm run lint` منطق و قواعد Hook را بررسی می‌کند. [راهنمای کدنویسی](coding-guidelines.md).
