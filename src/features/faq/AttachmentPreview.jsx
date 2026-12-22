@@ -27,7 +27,7 @@ export default function AttachmentPreview({ item, onRemove }) {
     <>
       {file?.type.startsWith('image/') && <LocalThumbnail file={file} />}
       <span className="min-w-0 flex-1">
-        <bdi className="block text-sm font-bold [overflow-wrap:anywhere]">{name}</bdi>
+        <bdi className="block text-sm font-bold wrap-anywhere">{name}</bdi>
         <span className="text-xs text-muted">{number.format(kb)} کیلوبایت</span>
       </span>
     </>

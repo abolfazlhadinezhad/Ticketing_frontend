@@ -165,9 +165,7 @@ function ReplyManager() {
                     .filter(Boolean)
                     .join(' · ')}
                 </p>
-                <p className="text-sm leading-7 whitespace-pre-wrap [overflow-wrap:anywhere]">
-                  {item.body}
-                </p>
+                <p className="text-sm leading-7 whitespace-pre-wrap wrap-anywhere">{item.body}</p>
                 {item.is_personal && (
                   <div className="flex gap-3">
                     <button

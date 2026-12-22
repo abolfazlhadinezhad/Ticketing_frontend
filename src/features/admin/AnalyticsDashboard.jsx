@@ -56,7 +56,7 @@ function Bars({ title, rows }) {
               className="space-y-1"
             >
               <div className="flex items-start justify-between gap-2 text-sm">
-                <span className="min-w-0 [overflow-wrap:anywhere]">{row.name}</span>
+                <span className="min-w-0 wrap-anywhere">{row.name}</span>
                 <bdi className="font-bold">{count.format(row.count)}</bdi>
               </div>
               <meter
@@ -259,7 +259,7 @@ export default function AnalyticsDashboard() {
                       <p className="text-xs text-muted">
                         <bdi>{item.ticket_number}</bdi> · {count.format(item.rating)} ستاره
                       </p>
-                      <p className="text-sm leading-7 whitespace-pre-wrap [overflow-wrap:anywhere]">
+                      <p className="text-sm leading-7 whitespace-pre-wrap wrap-anywhere">
                         {item.comment}
                       </p>
                     </li>

@@ -215,10 +215,10 @@ function TicketNewForm() {
                 <dd>{priorities[message.priority]}</dd>
               </div>
             </dl>
-            <h3 className="font-bold [overflow-wrap:anywhere]">{message.subject}</h3>
-            <p className="leading-8 whitespace-pre-wrap [overflow-wrap:anywhere]">{message.body}</p>
+            <h3 className="font-bold wrap-anywhere">{message.subject}</h3>
+            <p className="leading-8 whitespace-pre-wrap wrap-anywhere">{message.body}</p>
             {files.length > 0 && (
-              <p className="text-sm text-muted [overflow-wrap:anywhere]">
+              <p className="text-sm text-muted wrap-anywhere">
                 {files.map((file) => file.name).join('، ')}
               </p>
             )}

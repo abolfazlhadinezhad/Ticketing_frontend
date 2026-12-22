@@ -47,7 +47,7 @@ export default function AttachmentUploader({ options, files, setFiles, error, se
             <br />
             <bdi
               dir="ltr"
-              className="[overflow-wrap:anywhere]"
+              className="wrap-anywhere"
             >
               {limits.extensions.map((ext) => ext.slice(1)).join(', ')}
             </bdi>

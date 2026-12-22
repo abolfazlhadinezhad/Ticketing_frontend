@@ -133,7 +133,7 @@ export default function TicketFeedbackPanel({ ticket, revision, onChange }) {
                 چرخهٔ {item.cycle.toLocaleString('fa-IR')} · {item.rating.toLocaleString('fa-IR')}{' '}
                 ستاره
               </p>
-              <p className="text-sm leading-7 whitespace-pre-wrap [overflow-wrap:anywhere]">{item.comment}</p>
+              <p className="text-sm leading-7 whitespace-pre-wrap wrap-anywhere">{item.comment}</p>
               <p className="text-xs text-muted">
                 {item.tags.map((tag) => feedbackTags[tag]).join('، ')}
               </p>

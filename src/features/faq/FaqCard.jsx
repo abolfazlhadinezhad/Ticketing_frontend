@@ -17,7 +17,7 @@ export default function FaqCard({ post }) {
           </span>
         )}
       </div>
-      <h3 className="text-xl leading-relaxed font-bold [overflow-wrap:anywhere]">
+      <h3 className="text-xl leading-relaxed font-bold wrap-anywhere">
         <Link
           to={faqPath(post.slug)}
           className="rounded-sm hover:text-campus hover:underline"
@@ -25,9 +25,7 @@ export default function FaqCard({ post }) {
           {post.question}
         </Link>
       </h3>
-      <p className="text-sm leading-8 text-muted [overflow-wrap:anywhere] sm:text-base">
-        {post.excerpt}
-      </p>
+      <p className="text-sm leading-8 text-muted wrap-anywhere sm:text-base">{post.excerpt}</p>
       {!post.has_official_answer && (
         <p className="text-xs text-muted">
           {post.answer_count ? 'پاسخ کاربران' : 'در انتظار پاسخ'}

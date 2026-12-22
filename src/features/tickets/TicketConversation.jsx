@@ -53,7 +53,7 @@ function DownloadAttachment({ file }) {
           'در حال دانلود…'
         ) : (
           <>
-            دانلود <bdi className="[overflow-wrap:anywhere]">{file.original_name}</bdi>
+            دانلود <bdi className="wrap-anywhere">{file.original_name}</bdi>
           </>
         )}
       </button>
@@ -149,7 +149,7 @@ export default function TicketConversation({
                     {dateFormat.format(new Date(item.created_at))}
                   </time>
                 </div>
-                <p className="leading-8 whitespace-pre-wrap [overflow-wrap:anywhere]">{item.body}</p>
+                <p className="leading-8 whitespace-pre-wrap wrap-anywhere">{item.body}</p>
                 {item.attachments.length > 0 && (
                   <ul className="flex flex-wrap gap-2">
                     {item.attachments.map((file) => (

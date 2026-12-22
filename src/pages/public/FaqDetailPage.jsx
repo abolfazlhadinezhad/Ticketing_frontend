@@ -29,7 +29,7 @@ function Question({ post }) {
         <span aria-hidden="true">·</span>
         <span>{post.answer_count.toLocaleString('fa-IR')} پاسخ</span>
       </div>
-      <h1 className="text-3xl leading-relaxed font-bold [overflow-wrap:anywhere] sm:text-4xl">
+      <h1 className="text-3xl leading-relaxed font-bold wrap-anywhere sm:text-4xl">
         {post.question}
       </h1>
       {post.cover_image && (
@@ -39,7 +39,7 @@ function Question({ post }) {
           className="max-h-100 w-full rounded-xl bg-paper object-contain"
         />
       )}
-      <p className="leading-9 whitespace-pre-wrap [overflow-wrap:anywhere]">{post.body}</p>
+      <p className="leading-9 whitespace-pre-wrap wrap-anywhere">{post.body}</p>
     </article>
   )
 }

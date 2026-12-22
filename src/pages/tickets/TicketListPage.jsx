@@ -235,7 +235,7 @@ export default function TicketListPage() {
                     <bdi className="text-xs font-bold text-campus">{ticket.ticket_number}</bdi>
                     <TicketBadges ticket={ticket} />
                   </div>
-                  <h2 className="font-bold [overflow-wrap:anywhere]">{ticket.subject}</h2>
+                  <h2 className="font-bold wrap-anywhere">{ticket.subject}</h2>
                   <div className="flex flex-wrap justify-between gap-2 text-sm text-muted">
                     <span>
                       <TicketRoute route={ticket.route} />

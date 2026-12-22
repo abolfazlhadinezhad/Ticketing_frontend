@@ -53,7 +53,7 @@ function TicketDetail({ id }) {
               <bdi className="text-sm font-bold text-campus">{ticket.ticket_number}</bdi>
               <TicketBadges ticket={ticket} />
             </div>
-            <h1 className="text-2xl leading-relaxed font-bold [overflow-wrap:anywhere] sm:text-3xl">
+            <h1 className="text-2xl leading-relaxed font-bold wrap-anywhere sm:text-3xl">
               {ticket.subject}
             </h1>
             <div className="grid gap-3 text-sm text-muted sm:grid-cols-2">

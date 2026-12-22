@@ -49,7 +49,7 @@ function EventData({ event }) {
       <div className="space-y-1 text-sm leading-7 text-muted">
         {from && <p>مبدأ {routing(from)}</p>}
         {to && <p>مقصد {routing(to)}</p>}
-        {reason && <p className="[overflow-wrap:anywhere]">دلیل انتقال — {reason}</p>}
+        {reason && <p className="wrap-anywhere">دلیل انتقال — {reason}</p>}
       </div>
     )
   }
@@ -80,7 +80,7 @@ export default function TicketHistory({ ticketId, revision }) {
                 className="relative space-y-1"
               >
                 <span
-                  className="absolute -start-[1.63rem] top-2 size-3 rounded-full border-2 border-surface bg-campus"
+                  className="absolute inset-s-[-1.63rem] top-2 size-3 rounded-full border-2 border-surface bg-campus"
                   aria-hidden="true"
                 />
                 <p className="font-bold">{labels[event.kind]}</p>

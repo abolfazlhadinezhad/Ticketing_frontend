@@ -25,7 +25,7 @@ export default function AnswerCard({ answer, privateAnswer = false, children }) 
     >
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-bold [overflow-wrap:anywhere]">{answer.author_display_name}</h3>
+          <h3 className="font-bold wrap-anywhere">{answer.author_display_name}</h3>
           {answer.is_official && <OfficialSupporterBadge />}
           {privateAnswer && (
             <span className="rounded-full bg-copper/45 px-2.5 py-1 text-xs font-bold">
@@ -40,9 +40,7 @@ export default function AnswerCard({ answer, privateAnswer = false, children }) 
           {dateFormat.format(new Date(answer.created_at))}
         </time>
       </header>
-      <p className="leading-8 break-words whitespace-pre-wrap [overflow-wrap:anywhere]">
-        {answer.body}
-      </p>
+      <p className="leading-8 whitespace-pre-wrap wrap-anywhere">{answer.body}</p>
       {answer.attachments?.length > 0 && (
         <ul
           className="grid gap-2 sm:grid-cols-2"

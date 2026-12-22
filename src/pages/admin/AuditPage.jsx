@@ -33,7 +33,7 @@ export default function AuditPage() {
                     {dateFormat.format(new Date(event.created_at))}
                   </time>
                 </p>
-                <bdi className="block text-xs text-muted [overflow-wrap:anywhere]">
+                <bdi className="block text-xs text-muted wrap-anywhere">
                   {[event.entity_id, event.ip_address].filter(Boolean).join(' · ')}
                 </bdi>
               </li>

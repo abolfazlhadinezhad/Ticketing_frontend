@@ -45,7 +45,7 @@ export default function TicketFiles({ files, onChange, disabled }) {
       <p className="text-xs leading-6 text-muted">
         حداکثر {max.toLocaleString('fa-IR')} فایل. اندازهٔ مجاز بر حسب مگابایت
         <span
-          className="block [overflow-wrap:anywhere]"
+          className="block wrap-anywhere"
           dir="ltr"
         >
           {extensions
@@ -68,7 +68,7 @@ export default function TicketFiles({ files, onChange, disabled }) {
               key={file.name + index}
               className="flex items-center justify-between gap-2 rounded-lg bg-paper px-3"
             >
-              <bdi className="text-sm [overflow-wrap:anywhere]">{file.name}</bdi>
+              <bdi className="text-sm wrap-anywhere">{file.name}</bdi>
               <button
                 type="button"
                 className="min-h-11 px-2 text-sm font-bold text-alert"
