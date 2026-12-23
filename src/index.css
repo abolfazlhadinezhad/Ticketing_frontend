@@ -106,12 +106,13 @@
   pointer-events: none;
 }
 
-.university-background {
+.university-background, .workspace-main {
   background-image:
-    radial-gradient(ellipse at 50% 30%, var(--color-paper) 48%, transparent 95%),
-    url("./assets/campus-pattern.svg");
+    radial-gradient(ellipse at 50% 20%, #f8f6efdb, transparent 75%),
+    url("./assets/campus-pattern.svg"),
+    radial-gradient(#174e4217 .85px, transparent .95px);
+  background-size: auto, 330px 275px, 18px 18px;
 }
-
 .analytics-meter::-webkit-meter-bar {
   border: 0;
   background: var(--color-paper);
@@ -152,10 +153,10 @@
 .workspace-main { padding: clamp(1.25rem,2.4vw,3rem); }
 .workspace-menu {
   @apply flex flex-col gap-1.5 bg-campus-deep p-4 text-surface;
-  background-image: url("./assets/campus-pattern.svg");
+  background-image: repeating-radial-gradient(circle at 0% 100%,transparent 0 18px,#efcc971a 19px,transparent 20px 30px);
   background-position: bottom;
   background-repeat: no-repeat;
-  background-size: 100% auto;
+  background-size: 100% 14rem;
 }
 .workspace-profile {
   @apply mb-4 flex items-center gap-3 border-b border-white/15 px-2 pt-3 pb-6 font-bold wrap-anywhere;
