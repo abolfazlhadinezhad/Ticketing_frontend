@@ -19,12 +19,18 @@ export default function AnswerCard({ answer, privateAnswer = false, children }) 
   return (
     <article
       className={
-        'space-y-3 rounded-2xl border bg-surface p-5 sm:p-6 ' +
-        (answer.is_official ? 'border-campus/45 border-s-4 border-s-campus' : 'border-line')
+        'answer-card space-y-3 rounded-2xl border bg-surface p-5 sm:p-6 ' +
+        (answer.is_official ? 'official-answer border-campus/30' : 'border-line')
       }
     >
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="answer-avatar"
+          >
+            {answer.author_display_name?.[0]}
+          </span>
           <h3 className="font-bold wrap-anywhere">{answer.author_display_name}</h3>
           {answer.is_official && <OfficialSupporterBadge />}
           {privateAnswer && (

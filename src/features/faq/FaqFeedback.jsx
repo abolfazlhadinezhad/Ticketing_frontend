@@ -6,7 +6,7 @@ export default function FaqFeedback({ query, loading = 'در حال دریافت
     return (
       <p
         role="status"
-        className="animate-pulse rounded-xl border border-line bg-surface px-5 py-5 text-muted motion-reduce:animate-none"
+        className="loading-line"
       >
         {loading}
       </p>

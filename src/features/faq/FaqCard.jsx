@@ -6,9 +6,9 @@ const countFormat = new Intl.NumberFormat('fa-IR')
 
 export default function FaqCard({ post }) {
   return (
-    <article className="flex min-h-58 flex-col gap-3 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+    <article className="faq-preview flex min-h-58 flex-col gap-3 rounded-2xl border border-line bg-surface p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">
-        <span className="font-bold text-campus">{post.category.name}</span>
+        <span className="faq-category">{post.category.name}</span>
         <span aria-hidden="true">·</span>
         <span>{countFormat.format(post.answer_count)} پاسخ</span>
         {post.has_official_answer && (
@@ -20,7 +20,7 @@ export default function FaqCard({ post }) {
       <h3 className="text-xl leading-relaxed font-bold wrap-anywhere">
         <Link
           to={faqPath(post.slug)}
-          className="rounded-sm hover:text-campus hover:underline"
+          className="rounded-sm hover:text-campus"
         >
           {post.question}
         </Link>
@@ -33,7 +33,7 @@ export default function FaqCard({ post }) {
       )}
       <Link
         to={faqPath(post.slug)}
-        className="mt-auto inline-flex min-h-11 w-fit items-center gap-2 rounded-sm font-bold text-campus hover:underline"
+        className="faq-more mt-auto inline-flex min-h-11 w-fit items-center gap-2 rounded-sm font-bold text-campus hover:underline"
       >
         مشاهدهٔ سؤال <span aria-hidden="true">←</span>
       </Link>
