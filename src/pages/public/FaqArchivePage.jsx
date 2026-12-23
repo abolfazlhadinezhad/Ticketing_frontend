@@ -32,7 +32,7 @@ export default function FaqArchivePage({ search = false }) {
   return (
     <div className="space-y-6">
       <header className="border-s-4 border-campus ps-4 wrap-anywhere sm:ps-6">
-        <h1 className="text-3xl leading-relaxed font-bold sm:text-5xl">
+        <h1 className="text-2xl leading-relaxed font-black sm:text-[2rem]">
           {search ? 'نتایج جست‌وجو' : 'آرشیو سؤالات متداول'}
         </h1>
         <p className="mt-1 leading-8 text-muted">

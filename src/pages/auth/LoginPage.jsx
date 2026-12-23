@@ -78,7 +78,7 @@ export default function LoginPage() {
       >
         <h1
           id="login-title"
-          className="text-3xl leading-tight font-black sm:text-4xl"
+          className="text-2xl leading-tight font-black sm:text-3xl"
         >
           ورود به سامانه
         </h1>

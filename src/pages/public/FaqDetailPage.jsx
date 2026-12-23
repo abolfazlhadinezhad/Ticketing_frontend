@@ -29,7 +29,7 @@ function Question({ post }) {
         <span aria-hidden="true">·</span>
         <span>{post.answer_count.toLocaleString('fa-IR')} پاسخ</span>
       </div>
-      <h1 className="text-3xl leading-relaxed font-bold wrap-anywhere sm:text-4xl">
+      <h1 className="text-2xl leading-relaxed font-black wrap-anywhere sm:text-3xl">
         {post.question}
       </h1>
       {post.cover_image && (
