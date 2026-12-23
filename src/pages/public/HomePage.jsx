@@ -45,7 +45,7 @@ export default function HomePage() {
           </p>
           <h1
             id="homepage-title"
-            className="text-4xl leading-[1.24] font-extrabold sm:text-5xl xl:text-[3.4rem]"
+            className="text-4xl leading-[1.32] font-black sm:text-5xl xl:text-[3.4rem]"
           >
             سامانهٔ پشتیبانی <span className="block">دانشگاه</span>
           </h1>

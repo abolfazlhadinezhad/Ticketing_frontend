@@ -247,3 +247,12 @@ li:nth-child(3) > .summary-item { border-block-start-color: #75968b; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.workspace-main h1, .workspace-main .summary-item span:last-child,
+.admin-metrics dd, .university-background h1 {
+  font-weight: 900;
+}
+.workspace-main h2, .workspace-profile bdi, .workspace-link[aria-current],
+.workspace-main button[type=submit], .message-bubble > div > span {
+  font-weight: 800;
+}

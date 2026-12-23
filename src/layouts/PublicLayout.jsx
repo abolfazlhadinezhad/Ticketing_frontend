@@ -32,7 +32,7 @@ export default function PublicLayout() {
               className="h-10 w-9 shrink-0 object-contain sm:h-11 sm:w-10"
             />
             <span>
-              <span className="block text-sm leading-6 font-bold sm:text-base">
+              <span className="block text-sm leading-6 font-extrabold sm:text-base">
                 سامانهٔ پشتیبانی
               </span>
               <span className="block text-xs leading-5 text-muted">
