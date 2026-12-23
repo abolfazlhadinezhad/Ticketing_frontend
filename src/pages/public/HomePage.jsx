@@ -39,15 +39,15 @@ export default function HomePage() {
         aria-labelledby="homepage-title"
         className="grid overflow-hidden rounded-3xl bg-campus-deep text-parchment shadow-[0_20px_45px_-30px_#153a3159] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"
       >
-        <div className="relative flex flex-col justify-center px-7 py-10 before:pointer-events-none before:absolute before:inset-3 before:rounded-2xl before:border before:border-copper/25 sm:px-12 sm:py-14 sm:before:inset-4">
+        <div className="@container relative flex flex-col justify-center px-7 py-10 before:pointer-events-none before:absolute before:inset-3 before:rounded-2xl before:border before:border-copper/25 sm:px-12 sm:py-14 sm:before:inset-4">
           <p className="mb-4 flex items-center gap-3 text-sm font-bold text-copper before:h-px before:w-5 before:shrink-0 before:bg-copper sm:text-base">
             دانشگاه صنعتی نوشیروانی بابل
           </p>
           <h1
             id="homepage-title"
-            className="text-3xl leading-[1.4] font-black sm:text-4xl xl:text-[2.5rem]"
+            className="w-full text-[clamp(1.25rem,10.8cqi,2.5rem)] leading-[1.4] font-black"
           >
-            سامانهٔ پشتیبانی <span className="block">دانشگاه</span>
+            سامانهٔ پشتیبانی دانشگاه
           </h1>
           <p className="mt-5 max-w-100 leading-8 text-parchment/90 sm:text-lg sm:leading-9">
             پاسخ پرسش‌هایتان را در پایگاه دانش پیدا کنید و درخواست‌های دانشگاهی را از پشتیبان بخش
