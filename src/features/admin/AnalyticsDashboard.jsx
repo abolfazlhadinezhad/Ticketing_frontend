@@ -181,7 +181,7 @@ export default function AnalyticsDashboard() {
         <TicketFeedback query={overview} />
       ) : (
         <>
-          <dl className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          <dl className="admin-metrics grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
             {Object.entries({ TOTAL: data.total, ...data.status }).map(([id, value]) => (
               <div
                 key={id}

@@ -6,9 +6,9 @@ import AnalyticsDashboard from '../../features/admin/AnalyticsDashboard.jsx'
 export default function AdminPage() {
   return (
     <div className="space-y-5">
-      <section className="rounded-3xl border border-line bg-surface p-6 sm:p-9">
+      <section className="admin-intro rounded-3xl">
         <h1 className="text-3xl font-bold">داشبورد مدیریت</h1>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="flex flex-wrap gap-3 px-6 pb-6">
           <Link
             className={primaryButtonClass}
             to="/app/tickets"
@@ -35,7 +35,7 @@ export default function AdminPage() {
           </a>
         </div>
         <nav
-          className="mt-5 grid gap-2 sm:grid-cols-2"
+          className="grid gap-2 bg-surface p-4 sm:grid-cols-2 xl:grid-cols-3"
           aria-label="مدیریت ساختار دانشگاه"
         >
           {Object.entries({
