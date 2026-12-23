@@ -70,7 +70,7 @@ test.describe('university sign-in against the backend', () => {
     await page.getByLabel('رمز عبور', { exact: true }).fill(demoPassword)
     await page.getByRole('button', { name: 'ورود به حساب' }).click()
     await expect(page.getByRole('heading', { name: 'پنل پشتیبان' })).toBeVisible()
-    await expect(page.getByText('سینا کریمی')).toBeVisible()
+    await expect(page.getByRole('main').getByText('سینا کریمی')).toBeVisible()
     const oldRefresh = (await page.context().cookies()).find(({ name }) => name === 'ticketing_refresh').value
     await page.reload()
     await expect(page.getByRole('heading', { name: 'پنل پشتیبان' })).toBeVisible()

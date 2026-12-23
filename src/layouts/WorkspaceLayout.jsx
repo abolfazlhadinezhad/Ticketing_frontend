@@ -11,8 +11,34 @@ import { authErrorMessage } from '../features/auth/messages.js'
 import { roleOptions } from '../features/auth/roles.js'
 import { useSession } from '../features/auth/use-session.js'
 
-const navigationClass =
-  'inline-flex min-h-11 items-center rounded-lg px-3 text-sm text-muted hover:bg-paper aria-[current=page]:bg-campus/10 aria-[current=page]:font-bold aria-[current=page]:text-campus'
+import mark from '../assets/university-mark.svg'
+
+const paths = {
+  overview: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  bell: 'M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3z M10 21h4',
+  reply: 'M9 5 2 11l7 6v-4q9-1 12 6Q21 8 9 9z',
+  tickets: 'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4z M14 6v2m0 3v2m0 3v2',
+  new: 'M4 12h16 M12 4v16',
+  lock: 'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
+  chart: 'M4 3v18h17M9 16v-4m5 4V6m5 10V9',
+}
+function NavIcon({ name }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="21"
+      height="21"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      <path d={paths[name]} />
+    </svg>
+  )
+}
 
 export default function WorkspaceLayout() {
   const { user } = useSession()
@@ -60,14 +86,19 @@ export default function WorkspaceLayout() {
         رفتن به محتوای اصلی
       </a>
       <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex min-h-20 max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-8">
+        <div className="flex min-h-16 flex-wrap items-center justify-between gap-2 px-3 py-2 sm:min-h-20 sm:px-8">
           <Link
             to="/"
             className="inline-flex min-h-11 items-center font-bold text-campus"
           >
-            سامانهٔ پشتیبانی دانشگاه
+            <img
+              src={mark}
+              alt=""
+              className="me-2 h-9 sm:h-11"
+            />
+            <span className="max-sm:sr-only">سامانهٔ پشتیبانی دانشگاه</span>
           </Link>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <TicketCreateLink />
             <span className="rounded-full bg-paper px-3 py-1 text-sm font-bold text-campus">
               {role?.label}
@@ -83,25 +114,34 @@ export default function WorkspaceLayout() {
           </div>
         </div>
       </header>
-      <div className="mx-auto grid max-w-6xl gap-5 px-5 py-8 sm:px-8 md:grid-cols-[13rem_1fr]">
+      <div className="workspace-grid">
         <nav
-          className="flex h-fit flex-wrap gap-1 rounded-2xl border border-line bg-surface p-3 md:flex-col"
+          className="workspace-menu"
           aria-label="پنل کاربری"
         >
+          <div className="workspace-profile">
+            <span aria-hidden="true">{user.display_name?.[0]}</span>
+            <div>
+              <bdi>{user.display_name}</bdi>
+              <p>{role?.label}</p>
+            </div>
+          </div>
           <NavLink
             to="/app"
             end
-            className={navigationClass}
+            className="workspace-link"
           >
+            <NavIcon name="overview" />
             نمای کلی
           </NavLink>
           <NavLink
             to="/app/notifications"
-            className={navigationClass}
+            className="workspace-link"
           >
+            <NavIcon name="bell" />
             اعلان‌ها{' '}
             {notification.data?.unread_count > 0 && (
-              <span className="ms-2 rounded-full bg-campus px-2 py-0.5 text-xs text-surface">
+              <span className="ms-auto rounded-full bg-copper px-2 py-0.5 text-xs text-ink">
                 {notification.data.unread_count.toLocaleString('fa-IR')}
               </span>
             )}
@@ -109,44 +149,49 @@ export default function WorkspaceLayout() {
           {user.role === 'SUPPORTER' && (
             <NavLink
               to="/app/saved-replies"
-              className={navigationClass}
+              className="workspace-link"
             >
+              <NavIcon name="reply" />
               پاسخ‌های آماده
             </NavLink>
           )}
           <NavLink
             to="/app/tickets"
             end
-            className={navigationClass}
+            className="workspace-link"
           >
+            <NavIcon name="tickets" />
             {user.role === 'STUDENT' ? 'تیکت‌های من' : 'صندوق تیکت‌ها'}
           </NavLink>
           {user.capabilities.can_create_ticket && (
             <NavLink
               to="/app/tickets/new"
-              className={navigationClass}
+              className="workspace-link"
             >
+              <NavIcon name="new" />
               ثبت تیکت جدید
             </NavLink>
           )}
           <NavLink
             to="/app/profile/password"
-            className={navigationClass}
+            className="workspace-link"
           >
+            <NavIcon name="lock" />
             تغییر رمز عبور
           </NavLink>
           {user.capabilities.can_view_admin_dashboard && (
             <NavLink
               to="/app/admin/analytics"
-              className={navigationClass}
+              className="workspace-link"
             >
+              <NavIcon name="chart" />
               داشبورد مدیریت
             </NavLink>
           )}
         </nav>
         <main
           id="main"
-          className="min-w-0 space-y-4"
+          className="workspace-main min-w-0 space-y-5"
         >
           {logoutError && <StatusMessage error>{logoutError}</StatusMessage>}
           <Outlet />
