@@ -1,4 +1,3 @@
-import BookStack from '../../components/common/BookStack.jsx'
 import { Link } from 'react-router'
 
 import { useApiQuery } from '../../hooks/use-api-query.js'
@@ -26,19 +25,16 @@ export default function FeaturedFaq() {
       aria-labelledby="featured-title"
       className="scroll-mt-6"
     >
-      <div className="book-heading mb-5 flex items-center justify-between">
-        <div>
-          <h2
-            id="featured-title"
-            className="text-2xl leading-relaxed font-extrabold text-campus-deep sm:text-3xl"
-          >
-            سؤالات منتخب
-          </h2>
-          <p className="mt-1 leading-8 text-muted">
-            راهنماهای پرکاربرد برای شروع و پیگیری درخواست‌های دانشگاهی.
-          </p>
-        </div>
-        <BookStack />
+      <div className="mb-5">
+        <h2
+          id="featured-title"
+          className="text-2xl leading-relaxed font-extrabold text-campus-deep sm:text-3xl"
+        >
+          سؤالات منتخب
+        </h2>
+        <p className="mt-1 leading-8 text-muted">
+          راهنماهای پرکاربرد برای شروع و پیگیری درخواست‌های دانشگاهی.
+        </p>
       </div>
       {posts.length > 0 && (
         <div className="grid gap-3 md:grid-cols-3 sm:gap-4">

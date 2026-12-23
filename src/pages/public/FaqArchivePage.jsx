@@ -1,4 +1,3 @@
-import BookStack from '../../components/common/BookStack.jsx'
 import { useNavigate, useSearchParams } from 'react-router'
 
 import { useApiQuery } from '../../hooks/use-api-query.js'
@@ -32,22 +31,19 @@ export default function FaqArchivePage({ search = false }) {
 
   return (
     <div className="space-y-6">
-      <header className="book-heading flex items-center justify-between">
-        <div className="min-w-0 border-s-4 border-campus ps-4 wrap-anywhere sm:ps-6">
-          <h1 className="text-3xl leading-relaxed font-bold sm:text-5xl">
-            {search ? 'نتایج جست‌وجو' : 'آرشیو سؤالات متداول'}
-          </h1>
-          <p className="mt-1 leading-8 text-muted">
-            {search && q ? (
-              <>
-                سؤال‌های مرتبط با «<bdi>{q}</bdi>»
-              </>
-            ) : (
-              'پرسش‌ها و راهنمای بخش‌های دانشگاه در پایگاه دانش'
-            )}
-          </p>
-        </div>
-        <BookStack />
+      <header className="border-s-4 border-campus ps-4 wrap-anywhere sm:ps-6">
+        <h1 className="text-3xl leading-relaxed font-bold sm:text-5xl">
+          {search ? 'نتایج جست‌وجو' : 'آرشیو سؤالات متداول'}
+        </h1>
+        <p className="mt-1 leading-8 text-muted">
+          {search && q ? (
+            <>
+              سؤال‌های مرتبط با «<bdi>{q}</bdi>»
+            </>
+          ) : (
+            'پرسش‌ها و راهنمای بخش‌های دانشگاه در پایگاه دانش'
+          )}
+        </p>
       </header>
       <FaqFilters
         q={q}
