@@ -74,12 +74,12 @@ export default function NotificationsPage() {
                 className={
                   cardClass +
                   ' flex flex-wrap items-center justify-between gap-4 ' +
-                  (item.read_at ? '' : 'border-s-4 border-s-campus')
+                  (item.read_at ? '' : 'border-s-4 border-s-campus bg-campus/5')
                 }
               >
-                <div className="space-y-2">
+                <div className="min-w-0 space-y-2">
                   <Link
-                    className="block font-bold text-campus underline"
+                    className="block w-fit font-extrabold text-campus wrap-anywhere hover:text-campus-deep"
                     to={item.link}
                   >
                     {item.title}
