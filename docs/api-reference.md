@@ -53,8 +53,7 @@
 | GET | `/tickets/{id}/assignees/` | `getTicketAssignees` | `AssignForm` | pagination | P<Person> | مدیر مجاز | 403,404؛ انتخاب فرد |
 | POST | `/tickets/{id}/transfer/` | `transferTicket` | `TicketActions` / `TransferForm` | `{system_id,section_id,subsection_id?,assignee_id?,reason}` | 204 | A + TRANSFER | 400,403,404,409؛ انتقال |
 | GET | `/tickets/{id}/feedback/` | `getTicketFeedback` | `TicketFeedbackPanel` | id | Feedback[] | مالک/مدیر مجاز | 403,404؛ بازخورد چرخه‌ها |
-| PUT | `/tickets/{id}/feedback/` | `saveTicketFeedback` | `RatingForm` | `{rating,comment,tags}` | 201 یا 200 Feedback | دانشجوی مالک، بسته | 400,403,404,409؛ ثبت یا ویرایش |
-| POST | `/tickets/{id}/reopen/` | `reopenTicket` | `TicketActions` | — | 204 | دانشجوی مالک، بسته، تا دو بار | 403,404,409؛ چرخه جدید |
+| PUT | `/tickets/{id}/feedback/` | `saveTicketFeedback` | `RatingForm` | `{rating,comment,tags}` | 201 Feedback | دانشجوی مالک پس از بستن توسط دانشجو یا پشتیبان | 400,403,404,409؛ فقط یک بار |
 | GET | `/tickets/{id}/attachments/{attachment}/download/` | `downloadTicketAttachment` | `DownloadAttachment` | id, attachment | stream باینری | A + مشاهده/فایل همان تیکت | 401,404؛ دانلود |
 | GET | `/tickets/saved-replies/` | `getSavedReplies` | `SavedRepliesPage`, `ReplyPicker` | `q,category,ticket_id`, pagination | P<Reply> | پشتیبان/مدیر مجاز | 400,403,404؛ فهرست |
 | POST | `/tickets/saved-replies/` | `createSavedReply` | `SavedRepliesPage` | `{title,category,body,team?}` | 201 Reply | پشتیبان شخصی/مدیر تیمی | 400,403؛ ایجاد |
@@ -98,8 +97,7 @@ Post: `id,slug,question,excerpt,category,published_at,is_featured,answer_count,h
 |---|---|---|---|---|---|---|---|
 | GET | `/notifications/` | `getNotifications` | `NotificationsPage` | `unread`, pagination | P<Notification> | A + دریافت‌کننده | 400,401؛ فهرست |
 | GET | `/notifications/unread-count/` | `getUnreadNotificationCount` | `WorkspaceLayout` | — | `{unread_count}` | A | 401؛ شمارنده |
-| POST | `/notifications/{id}/read/` | `markNotificationRead` | `NotificationsPage` | — | Notification | A + دریافت‌کننده | 401,404؛ خواندن |
-| POST | `/notifications/read-all/` | `markAllNotificationsRead` | `NotificationsPage` | — | `{unread_count}` | A | 401؛ خواندن همه |
+| POST | `/notifications/tickets/{id}/opened/` | `acknowledgeTicketOpen` | `TicketDetailPage` | شناسهٔ تیکت | 204 | A + مشاهدهٔ تیکت | 401,404؛ خواندن اعلان‌های همان تیکت |
 | GET | `/admin/analytics/overview/` | `getAnalyticsOverview` | `AnalyticsDashboard` | `date_from,date_to` | `{period,total,status,priority,systems,sections,teams,supporters,trends,feedback}` | M | 400,401,403؛ گزارش |
 | GET | `/admin/analytics/reviews/` | `getAnalyticsReviews` | `AnalyticsDashboard` | `date_from,date_to`, pagination | P<Review> | M | 400,401,403؛ نقدها |
 | GET | `/admin/audit/` | `getAuditEvents` | `AuditPage` | pagination | P<Audit> | M | 400,401,403؛ وقایع |
