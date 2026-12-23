@@ -7,6 +7,7 @@ export function TicketFeedback({ query }) {
       <div className="space-y-2">
         <StatusMessage error>{ticketError(query.error)}</StatusMessage>
         <button
+          type="button"
           className="min-h-11 px-2 font-bold text-campus underline"
           onClick={query.retry}
         >
@@ -15,13 +16,23 @@ export function TicketFeedback({ query }) {
       </div>
     )
   }
-  return <StatusMessage>در حال دریافت اطلاعات…</StatusMessage>
+  return (
+    <p
+      role="status"
+      className="loading-line"
+    >
+      در حال دریافت اطلاعات…
+    </p>
+  )
 }
 
 export function TicketBadges({ ticket }) {
   return (
     <div className="flex flex-wrap gap-2 text-xs font-bold">
-      <span className="rounded-full bg-campus/10 px-2.5 py-1 text-campus">
+      <span
+        data-status={ticket.status}
+        className="ticket-status rounded-full bg-campus/10 px-2.5 py-1 text-campus"
+      >
         {statuses[ticket.status]}
       </span>
       <span
