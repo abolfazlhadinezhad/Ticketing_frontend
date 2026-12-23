@@ -10,21 +10,23 @@ import { cardClass, fieldClass } from '../../components/ui/styles.js'
 import { feedbackTags } from './feedback-options.js'
 import { TicketFeedback } from './TicketUi.jsx'
 
-function RatingForm({ initial, ticketId, saved }) {
-  const [rating, setRating] = useState(initial?.rating || '')
-  const [comment, setComment] = useState(initial?.comment || '')
-  const [tags, setTags] = useState(initial?.tags || [])
+function RatingForm({ ticketId, saved }) {
+  const [rating, setRating] = useState('')
+  const [comment, setComment] = useState('')
+  const [tags, setTags] = useState([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   async function submit(event) {
     event.preventDefault()
+    if (busy) return
     setBusy(true)
     setError('')
     try {
       await saveTicketFeedback(ticketId, { rating: Number(rating), comment, tags })
-      saved()
+      saved('بازخورد ذخیره شد.')
     } catch (requestError) {
-      setError(ticketError(requestError))
+      if (requestError.code === 'feedback_already_submitted') saved(ticketError(requestError))
+      else setError(ticketError(requestError))
     } finally {
       setBusy(false)
     }
@@ -34,13 +36,16 @@ function RatingForm({ initial, ticketId, saved }) {
       className="space-y-4"
       onSubmit={submit}
     >
+      <p className="text-sm leading-7 text-muted">
+        برای هر تیکت فقط یک بار می‌توانید بازخورد ثبت کنید. بعد از ثبت، امکان ویرایش وجود ندارد.
+      </p>
       <fieldset className="space-y-2">
         <legend className="font-bold">امتیاز از پنج</legend>
         <div className="flex flex-wrap gap-2">
           {[1, 2, 3, 4, 5].map((score) => (
             <label
               key={score}
-              className="flex min-h-11 items-center gap-1 rounded-lg border border-line px-2"
+              className="flex min-h-11 cursor-pointer items-center gap-1 rounded-lg border border-line px-2 accent-campus has-checked:border-campus has-checked:bg-campus/10"
             >
               <input
                 type="radio"
@@ -71,7 +76,7 @@ function RatingForm({ initial, ticketId, saved }) {
           {Object.entries(feedbackTags).map(([key, label]) => (
             <label
               key={key}
-              className="flex min-h-11 items-center gap-2 rounded-lg bg-paper px-2 text-sm"
+              className="flex min-h-11 items-center gap-2 rounded-lg bg-paper px-2 text-sm accent-campus has-checked:bg-campus/10"
             >
               <input
                 type="checkbox"
@@ -90,7 +95,7 @@ function RatingForm({ initial, ticketId, saved }) {
         type="submit"
         busy={busy}
       >
-        {initial ? 'ذخیرهٔ ویرایش' : 'ثبت بازخورد'}
+        ثبت بازخورد
       </Button>
     </form>
   )
@@ -98,11 +103,15 @@ function RatingForm({ initial, ticketId, saved }) {
 
 export default function TicketFeedbackPanel({ ticket, revision, onChange }) {
   const query = useApiQuery(getTicketFeedback, ticket.id, { revision })
-  const editable = ticket.allowed_actions.includes('FEEDBACK')
+  const [submitted, setSubmitted] = useState(false)
   if (!query.data) return <TicketFeedback query={query} />
-  const current = query.data.find((item) => item.active)
-  const history = query.data.filter((item) => !item.active || !editable)
-  if (!editable && !history.length) return null
+  const history = query.data
+  const canSubmit =
+    ticket.status === 'CLOSED' &&
+    ticket.allowed_actions.includes('FEEDBACK') &&
+    !history.length &&
+    !submitted
+  if (!canSubmit && !history.length) return null
   return (
     <section
       className={cardClass + ' space-y-5'}
@@ -114,12 +123,13 @@ export default function TicketFeedbackPanel({ ticket, revision, onChange }) {
       >
         بازخورد رسیدگی
       </h2>
-      {editable && (
+      {canSubmit && (
         <RatingForm
-          key={ticket.handling_cycle + ':' + current?.updated_at}
-          initial={current}
           ticketId={ticket.id}
-          saved={() => onChange('بازخورد ذخیره شد.')}
+          saved={(message) => {
+            setSubmitted(true)
+            onChange(message)
+          }}
         />
       )}
       {history.length > 0 && (
@@ -130,8 +140,7 @@ export default function TicketFeedbackPanel({ ticket, revision, onChange }) {
               className="rounded-xl bg-paper p-3"
             >
               <p className="font-bold">
-                چرخهٔ {item.cycle.toLocaleString('fa-IR')} · {item.rating.toLocaleString('fa-IR')}{' '}
-                ستاره
+                امتیاز ثبت‌شده · {item.rating.toLocaleString('fa-IR')} ستاره
               </p>
               <p className="text-sm leading-7 whitespace-pre-wrap wrap-anywhere">{item.comment}</p>
               <p className="text-xs text-muted">

@@ -95,7 +95,8 @@ function TicketDetail({ id }) {
                 ticket={ticket}
                 onChange={update}
               />
-              {((ticket.created_by_me && user.role === 'STUDENT') || user.role === 'ADMIN') && (
+              {((ticket.status === 'CLOSED' && ticket.created_by_me && user.role === 'STUDENT') ||
+                user.role === 'ADMIN') && (
                 <TicketFeedbackPanel
                   ticket={ticket}
                   revision={revision}
