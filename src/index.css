@@ -184,8 +184,8 @@ li:nth-child(3) > .summary-item { border-block-start-color: #75968b; }
 .ticket-row, .recent-row {
   @apply grid items-center gap-3 px-5 py-4 transition-colors hover:bg-paper focus-visible:-outline-offset-4;
 }
-.ticket-row { grid-template-columns: minmax(0,1fr) minmax(0,2fr) minmax(0,1.3fr); }
-.ticket-row > div { flex-direction: column; }
+.ticket-row { grid-template-columns: minmax(13rem,auto) minmax(0,2fr) minmax(0,1.3fr); }
+.ticket-row > div:last-child { flex-direction: column; }
 .recent-row { grid-template-columns: auto minmax(0,1fr) auto auto; }
 .ticket-status[data-status=WAITING_FOR_STUDENT] { @apply bg-amber-100 text-amber-900; }
 .ticket-status[data-status=IN_PROGRESS] { @apply bg-sky-100 text-sky-900; }
@@ -225,7 +225,7 @@ li:nth-child(3) > .summary-item { border-block-start-color: #75968b; }
   .ticket-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .ticket-filters > label:first-child { grid-column: 1 / -1; }
   .ticket-row, .recent-row { grid-template-columns: minmax(0,1fr); gap: .5rem; }
-  .ticket-row > div { flex-direction: row; }
+  .ticket-row > div:last-child { flex-direction: row; }
 }
 @media (max-width: 52rem) {
   .workspace-grid { display: block; }

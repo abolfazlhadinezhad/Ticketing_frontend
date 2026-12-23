@@ -64,6 +64,7 @@ test('creates a routed ticket, exchanges messages and transfers access on the li
     await supporter.getByRole('button', { name: 'اعمال فیلترها' }).click()
     await expect(supporter).toHaveURL(/closed=false/)
     await expect(more).toContainText('۱')
+    await expect(supporter.getByRole('link').filter({ hasText: subject })).not.toContainText(/TK-[A-F0-9]+/)
     await supporter.getByRole('heading', { name: subject }).click()
     await supporter.getByRole('combobox', { name: 'اولویت', exact: true }).selectOption('HIGH')
     await supporter.getByRole('button', { name: 'ذخیرهٔ اولویت' }).click()

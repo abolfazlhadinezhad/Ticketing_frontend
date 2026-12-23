@@ -260,10 +260,7 @@ export default function TicketListPage() {
                   className="ticket-row"
                   to={'/app/tickets/' + ticket.id}
                 >
-                  <div className="flex flex-wrap justify-between gap-2">
-                    <bdi className="text-xs font-bold text-campus">{ticket.ticket_number}</bdi>
-                    <TicketBadges ticket={ticket} />
-                  </div>
+                  <TicketBadges ticket={ticket} />
                   <h2 className="font-bold wrap-anywhere">{ticket.subject}</h2>
                   <div className="flex flex-wrap justify-between gap-2 text-sm text-muted wrap-anywhere">
                     <span>
