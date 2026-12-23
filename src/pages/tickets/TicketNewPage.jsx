@@ -15,7 +15,7 @@ import {
 } from '../../features/tickets/route-options.js'
 import { priorities, ticketError } from '../../features/tickets/ticket-utils.js'
 import { cardClass, fieldClass } from '../../components/ui/styles.js'
-import { RouteField } from '../../features/tickets/RouteFields.jsx'
+import RouteFields from '../../features/tickets/RouteFields.jsx'
 import TicketFiles from '../../features/tickets/TicketFiles.jsx'
 
 export default function TicketNewPage() {
@@ -33,43 +33,24 @@ export default function TicketNewPage() {
 function TicketNewForm() {
   const navigate = useNavigate()
   const [route, setRoute] = useState(initialRoute)
-  const [step, setStep] = useState('system_id')
+  const [review, setReview] = useState(false)
   const [message, setMessage] = useState({ subject: '', body: '', priority: 'NORMAL' })
   const [files, setFiles] = useState([])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState(null)
   const options = useRouteOptions(route)
-  const steps = [
-    'system_id',
-    'section_id',
-    ...(options.subsection_id.data?.length ? ['subsection_id'] : []),
-    'assignee_id',
-    'message',
-    'review',
-  ]
-  const stepIndex = steps.indexOf(step)
-
   function changeField(name, value) {
     setRoute(updateRoute(route, name, value))
     setError('')
   }
 
-  function validateStep() {
-    if (step === 'system_id' || step === 'section_id') {
-      if (!route[step]) return 'یک گزینه انتخاب کنید.'
-      if (step === 'section_id' && !options.subsection_id.data) {
-        return 'منتظر دریافت زیربخش‌ها بمانید.'
-      }
-    }
-    if (step === 'assignee_id' && !options.assignee_id.data?.length) {
-      return options.assignee_id.data
-        ? 'تیم فعالی برای این مسیر وجود ندارد.'
-        : 'منتظر دریافت پشتیبان‌ها بمانید.'
-    }
-    if (step === 'message' && (!message.subject.trim() || !message.body.trim())) {
-      return 'عنوان و شرح درخواست را وارد کنید.'
-    }
+  function validateForm() {
+    if (!route.system_id || !route.section_id) return 'سامانه و بخش را انتخاب کنید.'
+    if (!options.subsection_id.data || !options.assignee_id.data)
+      return 'ابتدا دریافت اطلاعات مقصد باید کامل شود.'
+    if (!options.assignee_id.data.length) return 'تیم فعالی برای این مسیر وجود ندارد.'
+    if (!message.subject.trim() || !message.body.trim()) return 'عنوان و شرح درخواست را وارد کنید.'
     return ''
   }
 
@@ -77,12 +58,13 @@ function TicketNewForm() {
     event.preventDefault()
     if (busy) return
 
-    const validationError = validateStep()
+    const validationError = validateForm()
     setError(validationError)
     if (validationError) return
 
-    if (step !== 'review') {
-      setStep(steps[stepIndex + 1])
+    if (!review) {
+      setReview(true)
+      event.currentTarget.scrollIntoView({ block: 'start' })
       return
     }
     // Only the final review step submits data to the backend.
@@ -98,106 +80,92 @@ function TicketNewForm() {
     }
   }
 
-  const titles = { ...routeLabels, message: 'متن درخواست', review: 'بازبینی' }
   return (
     <section className="space-y-5">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
         <h1 className="text-3xl font-bold">ثبت تیکت جدید</h1>
         <Link
           to="/app/tickets"
-          className="py-2 text-sm font-bold text-campus underline"
+          className="py-2 text-sm font-bold text-campus hover:underline"
         >
           بازگشت به تیکت‌ها
         </Link>
       </div>
-      <ol
-        className="flex flex-wrap gap-2 text-sm"
-        aria-label="مراحل ثبت"
-      >
-        {steps.map((key) => (
-          <li
-            key={key}
-            aria-current={key === step ? 'step' : undefined}
-            className={
-              'rounded-lg border border-line px-3 py-2 ' +
-              (key === step ? 'bg-campus font-bold text-surface' : 'bg-surface text-muted')
-            }
-          >
-            {titles[key]}
-          </li>
-        ))}
-      </ol>
       <form
-        className={cardClass + ' space-y-5'}
+        className="space-y-4"
         onSubmit={advance}
       >
-        <h2 className="text-xl font-bold">{titles[step]}</h2>
-        {options[step] && (
-          <RouteField
-            name={step}
-            options={options[step]}
-            value={route[step]}
-            onChange={changeField}
-          />
-        )}
-        {step === 'section_id' && route.section_id && options.subsection_id.error && (
-          <button
-            type="button"
-            className="min-h-11 text-campus underline"
-            onClick={options.subsection_id.retry}
-          >
-            دریافت دوبارهٔ زیربخش‌ها
-          </button>
-        )}
-        {step === 'message' && (
-          <div className="space-y-4">
-            <label className="block space-y-2 text-sm font-bold">
-              <span>عنوان</span>
-              <input
-                value={message.subject}
-                maxLength={200}
-                required
-                className={fieldClass}
-                onChange={(event) => setMessage({ ...message, subject: event.target.value })}
+        {!review && (
+          <div className="grid gap-4 xl:grid-cols-[minmax(19rem,0.8fr)_minmax(0,1.6fr)]">
+            <section className={cardClass + ' min-w-0 space-y-5 self-start'}>
+              <h2 className="text-xl font-extrabold text-campus">مقصد تیکت</h2>
+              <RouteFields
+                route={route}
+                options={options}
+                onChange={changeField}
               />
-            </label>
-            <label className="block space-y-2 text-sm font-bold">
-              <span>شرح درخواست</span>
-              <textarea
-                value={message.body}
-                rows={6}
-                maxLength={10000}
-                required
-                className={fieldClass}
-                onChange={(event) => setMessage({ ...message, body: event.target.value })}
+              {!route.section_id && (
+                <p className="text-sm leading-7 text-muted">
+                  {route.system_id
+                    ? 'بخش مرتبط با درخواست را انتخاب کنید.'
+                    : 'با انتخاب سامانه، بخش‌های مرتبط نمایش داده می‌شوند.'}
+                </p>
+              )}
+              {options.assignee_id.data?.length === 0 && (
+                <StatusMessage error>برای این مقصد تیم فعالی وجود ندارد.</StatusMessage>
+              )}
+            </section>
+            <section className={cardClass + ' min-w-0 space-y-4'}>
+              <h2 className="text-xl font-extrabold text-campus">متن درخواست</h2>
+              <label className="block space-y-2 text-sm font-bold">
+                <span>عنوان</span>
+                <input
+                  value={message.subject}
+                  maxLength={200}
+                  required
+                  className={fieldClass}
+                  onChange={(event) => setMessage({ ...message, subject: event.target.value })}
+                />
+              </label>
+              <label className="block space-y-2 text-sm font-bold">
+                <span>شرح درخواست</span>
+                <textarea
+                  value={message.body}
+                  rows={6}
+                  maxLength={10000}
+                  required
+                  className={fieldClass}
+                  onChange={(event) => setMessage({ ...message, body: event.target.value })}
+                />
+              </label>
+              <label className="block space-y-2 text-sm font-bold">
+                <span>اولویت</span>
+                <select
+                  value={message.priority}
+                  className={fieldClass}
+                  onChange={(event) => setMessage({ ...message, priority: event.target.value })}
+                >
+                  {Object.entries(priorities).map(([key, title]) => (
+                    <option
+                      key={key}
+                      value={key}
+                    >
+                      {title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <TicketFiles
+                files={files}
+                onChange={setFiles}
+                disabled={busy}
               />
-            </label>
-            <label className="block space-y-2 text-sm font-bold">
-              <span>اولویت</span>
-              <select
-                value={message.priority}
-                className={fieldClass}
-                onChange={(event) => setMessage({ ...message, priority: event.target.value })}
-              >
-                {Object.entries(priorities).map(([key, title]) => (
-                  <option
-                    key={key}
-                    value={key}
-                  >
-                    {title}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <TicketFiles
-              files={files}
-              onChange={setFiles}
-              disabled={busy}
-            />
+            </section>
           </div>
         )}
-        {step === 'review' && (
-          <>
+        {review && (
+          <section className={cardClass + ' space-y-4'}>
+            <h2 className="text-xl font-bold">بازبینی تیکت</h2>
             <dl className="grid gap-3 rounded-xl bg-paper p-4 sm:grid-cols-2">
               {Object.entries(route)
                 .filter(([, value]) => value)
@@ -222,7 +190,7 @@ function TicketNewForm() {
                 {files.map((file) => file.name).join('، ')}
               </p>
             )}
-          </>
+          </section>
         )}
         {error && <StatusMessage error>{error}</StatusMessage>}
         {busy && files.length > 0 && (
@@ -238,24 +206,24 @@ function TicketNewForm() {
             type="submit"
             busy={busy}
             disabled={
-              (['system_id', 'section_id'].includes(step) && !options[step].data?.length) ||
-              (step === 'section_id' && Boolean(route.section_id) && !options.subsection_id.data) ||
-              (step === 'assignee_id' && !options.assignee_id.data)
+              Boolean(route.section_id) &&
+              (!options.subsection_id.data || !options.assignee_id.data?.length)
             }
           >
-            {step === 'review' ? 'ثبت نهایی تیکت' : 'ادامه'}
+            {review ? 'ثبت نهایی تیکت' : 'بازبینی تیکت'}
           </Button>
-          {stepIndex > 0 && (
+          {review && (
             <button
               type="button"
               disabled={busy}
-              className="min-h-11 px-3 font-bold text-campus underline"
-              onClick={() => {
+              className="min-h-11 px-3 font-bold text-campus"
+              onClick={(event) => {
+                event.currentTarget.form.scrollIntoView({ block: 'start' })
                 setError('')
-                setStep(steps[stepIndex - 1])
+                setReview(false)
               }}
             >
-              مرحلهٔ قبل
+              ویرایش تیکت
             </button>
           )}
         </div>

@@ -47,7 +47,7 @@ export default function RouteFields({ route, options, onChange }) {
     fields.push('assignee_id')
   }
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))]">
       {fields.map((name) => (
         <RouteField
           key={name}
