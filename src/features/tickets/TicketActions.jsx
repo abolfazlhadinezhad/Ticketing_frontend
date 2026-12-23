@@ -8,7 +8,6 @@ import {
   changeTicketPriority,
   assignTicket,
   transferTicket,
-  reopenTicket,
 } from '../../api/tickets.api.js'
 
 import Button from '../../components/ui/Button.jsx'
@@ -157,14 +156,6 @@ export default function TicketActions({ ticket, onChange }) {
       >
         اقدام‌ها
       </h2>
-      {actions.includes('REOPEN') && (
-        <Button
-          busy={busy}
-          onClick={() => run(reopenTicket, {}, 'تیکت دوباره باز شد.')}
-        >
-          بازگشایی تیکت
-        </Button>
-      )}
       {actions.includes('CHANGE_PRIORITY') && (
         <SelectAction
           key={ticket.priority}
@@ -218,7 +209,9 @@ export default function TicketActions({ ticket, onChange }) {
         <div>
           {confirmClose ? (
             <div className="flex flex-wrap items-center gap-2">
-              <p className="text-sm">پس از بستن، ثبت پیام متوقف می‌شود.</p>
+              <p className="text-sm">
+                با بستن تیکت، دیگر امکان ارسال پیام یا بازگشایی آن را ندارید.
+              </p>
               <Button
                 busy={busy}
                 onClick={() => run(changeTicketStatus, { status: 'CLOSED' }, 'تیکت بسته شد.')}

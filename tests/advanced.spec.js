@@ -17,7 +17,7 @@ async function login(page, code) {
   await expect(page.getByRole('heading', { name: code ? 'پنل پشتیبان' : 'پنل دانشجو' })).toBeVisible()
 }
 
-test('sends a saved reply and preserves feedback when reopening', async ({ browser, page }) => {
+test('sends a saved reply and records feedback after permanent closure', async ({ browser, page }) => {
   test.skip(!password, 'Seed the development accounts and ticket catalog.')
   const context = await browser.newContext()
   const subject = 'تست تکمیلی ' + Date.now()
@@ -68,12 +68,10 @@ test('sends a saved reply and preserves feedback when reopening', async ({ brows
     await page.getByLabel('نظر شما').fill('راهنمایی دقیق بود')
     await page.getByRole('button', { name: 'ثبت بازخورد' }).click()
     await expect(page.getByText('بازخورد ذخیره شد.')).toBeVisible()
-    await page.getByRole('button', { name: 'بازگشایی تیکت' }).click()
-    await expect(page.getByText('تیکت دوباره باز شد.')).toBeVisible()
-    await expect(page.getByText('چرخهٔ ۱ · ۵ ستاره')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'بازگشایی تیکت' })).toHaveCount(0)
     await staff.goto('/app/notifications')
     await expect(staff.getByRole('heading', { name: 'اعلان‌ها' })).toBeVisible()
-    await expect(staff.getByRole('link', { name: 'تیکت دوباره باز شد' }).first()).toBeVisible()
+    await expect(staff.getByRole('link', { name: 'تیکت بسته شد' }).first()).toBeVisible()
     await staff.getByRole('button', { name: 'خواندن همه' }).click()
     await staff.getByLabel('فقط خوانده‌نشده‌ها').check()
     await expect(staff.getByText('اعلانی برای نمایش وجود ندارد.')).toBeVisible()

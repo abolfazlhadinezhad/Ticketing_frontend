@@ -84,10 +84,6 @@ export function transferTicket(ticketId, body) {
   return sessionRequest(`tickets/${ticketId}/transfer/`, { method: 'POST', body })
 }
 
-export function reopenTicket(ticketId, body) {
-  return sessionRequest(`tickets/${ticketId}/reopen/`, { method: 'POST', body })
-}
-
 export function createSavedReply(body) {
   return sessionRequest('tickets/saved-replies/', { method: 'POST', body })
 }
