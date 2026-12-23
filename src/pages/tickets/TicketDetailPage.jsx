@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 
 import { useApiQuery } from '../../hooks/use-api-query.js'
 import { getTicketDetails } from '../../api/tickets.api.js'
 
+import { acknowledgeTicketOpen } from '../../api/notifications.api.js'
+import StatusMessage from '../../components/ui/StatusMessage.jsx'
 import Toast from '../../components/ui/Toast.jsx'
 import { cardClass } from '../../components/ui/styles.js'
 import { dateFormat } from '../../utils/formatters.js'
@@ -27,6 +29,15 @@ function TicketDetail({ id }) {
   }
 
   const ticket = query.data
+  const [readError, setReadError] = useState(false)
+  const openedId = ticket?.id
+  useEffect(() => {
+    if (!openedId) return
+    acknowledgeTicketOpen(openedId).then(
+      () => window.dispatchEvent(new Event('ticket-notifications-read')),
+      () => setReadError(true),
+    )
+  }, [openedId])
   const returnTo =
     user.role === 'SUPPORTER' && ticket?.created_by_me ? '/app/tickets?scope=mine' : '/app/tickets'
   const canUseSavedReplies =
@@ -40,6 +51,11 @@ function TicketDetail({ id }) {
       >
         بازگشت به تیکت‌ها
       </Link>
+      {readError && (
+        <StatusMessage error>
+          وضعیت خواندن اعلان‌ها به‌روز نشد. صفحه را دوباره بارگذاری کنید.
+        </StatusMessage>
+      )}
       {notice && (
         <Toast
           message={notice}

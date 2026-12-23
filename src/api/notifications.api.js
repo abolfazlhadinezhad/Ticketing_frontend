@@ -8,10 +8,6 @@ export function getUnreadNotificationCount(_params, options) {
   return sessionRequest('notifications/unread-count/', options)
 }
 
-export function markNotificationRead(notificationId) {
-  return sessionRequest(`notifications/${notificationId}/read/`, { method: 'POST', body: {} })
-}
-
-export function markAllNotificationsRead() {
-  return sessionRequest('notifications/read-all/', { method: 'POST', body: {} })
+export function acknowledgeTicketOpen(ticketId) {
+  return sessionRequest(`notifications/tickets/${ticketId}/opened/`, { method: 'POST', body: {} })
 }

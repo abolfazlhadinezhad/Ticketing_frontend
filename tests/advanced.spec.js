@@ -76,9 +76,16 @@ test('sends a saved reply and records feedback after permanent closure', async (
     await expect(page.getByRole('button', { name: 'بازگشایی تیکت' })).toHaveCount(0)
     await staff.goto('/app/notifications')
     await expect(staff.getByRole('heading', { name: 'اعلان‌ها' })).toBeVisible()
-    await expect(staff.getByRole('link', { name: 'تیکت بسته شد' }).first()).toBeVisible()
-    await staff.getByRole('button', { name: 'خواندن همه' }).click()
+    await expect(staff.getByRole('button', { name: /خواندن همه|علامت‌گذاری/ })).toHaveCount(0)
     await staff.getByLabel('فقط خوانده‌نشده‌ها').check()
-    await expect(staff.getByText('اعلانی برای نمایش وجود ندارد.')).toBeVisible()
+    const alert = staff.getByRole('link', { name: new RegExp('تیکت بسته شد.*' + subject) })
+    await Promise.all([
+      staff.waitForResponse(response => response.url().endsWith('/opened/') && response.status() === 204),
+      alert.click(),
+    ])
+    await staff.goto('/app/notifications')
+    await staff.getByLabel('فقط خوانده‌نشده‌ها').check()
+    await expect(staff.locator('main [role="status"]')).toHaveCount(0)
+    await expect(alert).toHaveCount(0)
   } finally { await context.close() }
 })
