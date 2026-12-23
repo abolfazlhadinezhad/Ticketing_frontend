@@ -122,25 +122,19 @@ export default function TicketConversation({
         <>
           <ol
             ref={thread}
-            className="space-y-3"
+            className="conversation-list space-y-5"
           >
             {query.data.results.map((item) => (
               <li
                 key={item.id}
                 data-message-id={item.id}
-                className={
-                  'space-y-2 rounded-xl border p-4 ' +
-                  (item.author_kind === 'OWNER'
-                    ? 'border-line bg-paper'
-                    : 'border-line border-s-4 border-s-campus bg-campus/5')
-                }
+                data-author={item.author_kind}
+                className="message-bubble space-y-2"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <span className="text-sm font-bold">
                     {item.author.display_name}{' '}
-                    <span className="text-xs font-normal text-muted">
-                      · {authorLabels[item.author_kind]}
-                    </span>
+                    <span className="message-role">{authorLabels[item.author_kind]}</span>
                   </span>
                   <time
                     className="text-xs text-muted"
@@ -208,7 +202,8 @@ export default function TicketConversation({
             <span>متن پیام</span>
             <textarea
               value={body}
-              rows={4}
+              rows={3}
+              placeholder="پیام خود را بنویسید…"
               maxLength={10000}
               required
               disabled={busy}

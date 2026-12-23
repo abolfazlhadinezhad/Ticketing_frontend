@@ -36,7 +36,7 @@ function TicketDetail({ id }) {
     <div className="space-y-5">
       <Link
         to={returnTo}
-        className="inline-flex min-h-11 items-center text-sm font-bold text-campus underline"
+        className="inline-flex min-h-11 items-center text-sm font-bold text-campus hover:underline"
       >
         بازگشت به تیکت‌ها
       </Link>
@@ -77,29 +77,37 @@ function TicketDetail({ id }) {
               </time>
             </div>
           </header>
-          <TicketActions
-            ticket={ticket}
-            onChange={update}
-          />
-          <TicketConversation
-            ticketId={id}
-            userId={user.id}
-            canReply={ticket.allowed_actions.includes('REPLY')}
-            canUseSavedReplies={canUseSavedReplies}
-            revision={revision}
-            onChange={update}
-          />
-          {((ticket.created_by_me && user.role === 'STUDENT') || user.role === 'ADMIN') && (
-            <TicketFeedbackPanel
-              ticket={ticket}
-              revision={revision}
-              onChange={update}
-            />
-          )}
-          <TicketHistory
-            ticketId={id}
-            revision={revision}
-          />
+          <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(21rem,32%)]">
+            <div className="min-w-0">
+              {' '}
+              <TicketConversation
+                ticketId={id}
+                userId={user.id}
+                canReply={ticket.allowed_actions.includes('REPLY')}
+                canUseSavedReplies={canUseSavedReplies}
+                revision={revision}
+                onChange={update}
+              />
+            </div>
+            <div className="min-w-0 space-y-4">
+              {' '}
+              <TicketActions
+                ticket={ticket}
+                onChange={update}
+              />
+              {((ticket.created_by_me && user.role === 'STUDENT') || user.role === 'ADMIN') && (
+                <TicketFeedbackPanel
+                  ticket={ticket}
+                  revision={revision}
+                  onChange={update}
+                />
+              )}
+              <TicketHistory
+                ticketId={id}
+                revision={revision}
+              />
+            </div>
+          </div>{' '}
         </>
       ) : (
         <TicketFeedback query={query} />
