@@ -109,9 +109,7 @@
 .university-background, .workspace-main {
   background-image:
     radial-gradient(ellipse at 50% 20%, #f8f6efdb, transparent 75%),
-    url("./assets/campus-pattern.svg"),
-    radial-gradient(#174e4217 .85px, transparent .95px);
-  background-size: auto, 330px 275px, 18px 18px;
+    url("./assets/campus-pattern.svg");
 }
 .analytics-meter::-webkit-meter-bar {
   border: 0;
