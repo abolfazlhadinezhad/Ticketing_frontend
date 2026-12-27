@@ -167,9 +167,12 @@ test.describe('university sign-in against the backend', () => {
       'href',
       /university-mark/,
     )
-    await page.goto('/app')
-    await expect(page).toHaveURL(/\/admin\/$/)
     await expect(page.getByText('افزودن پاسخ آماده', { exact: true }).first()).toBeVisible()
+    await expect(page.getByRole('link', { name: 'ثبت تیکت', exact: true }).first()).toBeVisible()
+    await page.goto('/app')
+    await expect(page).toHaveURL(/\/login$/)
+    await page.goto('/admin/')
+    await expect(page.getByRole('heading', { name: 'گزارش پشتیبانی' })).toBeVisible()
     const csrf = await page.locator('input[name="csrfmiddlewaretoken"]').first().inputValue()
     await page.request.post('/admin/logout/', { form: { csrfmiddlewaretoken: csrf } })
     expect((await page.request.get('/admin/')).status()).toBe(404)
