@@ -227,7 +227,7 @@ npm run test:e2e
 
 تست‌های ورود و گردش واقعی تیکت به حساب‌های seed و ورودی‌های محیطی آزمون نیاز دارند. برای تفکیک نمونه‌ها از دادهٔ کاری، تست‌های جامع را روی محیط آزمایشی اجرا کنید. [راهنمای توسعه و آزمون](docs/development.md)
 
-در بررسی نهایی lint، build، دو آزمون واحد و ۱۷ آزمون انتها به انتها موفق بودند. GitHub Actions هر بار فرانت‌اند را به بک‌اند واقعی و PostgreSQL با دادهٔ آزمایشی متصل می‌کند. مسیر استقرار آینده با HTTPS در [راهنمای VPS](https://github.com/abolfazlhadinezhad/Ticketing_Backend/blob/main/docs/deployment.md) قرار دارد.
+دستورهای بررسی قالب‌بندی، lint، ساخت، تست‌های واحد و مرورگر در [راهنمای توسعه](docs/development.md) آمده‌اند. GitHub Actions هر بار فرانت‌اند را به بک‌اند واقعی و PostgreSQL با دادهٔ آزمایشی متصل می‌کند. مسیر استقرار آینده با HTTPS در [راهنمای VPS](https://github.com/abolfazlhadinezhad/Ticketing_Backend/blob/main/docs/deployment.md) قرار دارد.
 
 [معماری و مسیریابی](docs/frontend-architecture.md) · [اتصال به API](docs/api-integration.md) · [مستندات و اجرای بک‌اند](https://github.com/abolfazlhadinezhad/Ticketing_Backend) · [منابع تصاویر دانشگاه](docs/assets/campus/README.md)
 

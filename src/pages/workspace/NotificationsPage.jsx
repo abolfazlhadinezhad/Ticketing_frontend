@@ -6,7 +6,7 @@ import { getNotifications } from '../../api/notifications.api.js'
 import Pagination from '../../components/common/Pagination.jsx'
 import { cardClass } from '../../components/ui/styles.js'
 import { dateFormat } from '../../utils/formatters.js'
-import { TicketFeedback } from '../../features/tickets/TicketUi.jsx'
+import QueryFeedback from '../../components/common/QueryFeedback.jsx'
 
 export default function NotificationsPage() {
   const [unread, setUnread] = useState(false)
@@ -29,7 +29,7 @@ export default function NotificationsPage() {
         فقط خوانده‌نشده‌ها
       </label>
       {!list.data ? (
-        <TicketFeedback query={list} />
+        <QueryFeedback query={list} />
       ) : list.data.results.length ? (
         <>
           <ul className="space-y-3">

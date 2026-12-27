@@ -49,7 +49,11 @@ function EventData({ event }) {
       <div className="space-y-1 text-sm leading-7 text-muted">
         {from && <p>مبدأ {routing(from)}</p>}
         {to && <p>مقصد {routing(to)}</p>}
-        {reason && <p className="wrap-anywhere">دلیل انتقال — {reason}</p>}
+        {reason && (
+          <p className="wrap-anywhere">
+            <span className="font-bold">دلیل انتقال</span> {reason}
+          </p>
+        )}
       </div>
     )
   }

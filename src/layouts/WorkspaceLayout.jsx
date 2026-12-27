@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 
 import { useApiQuery } from '../hooks/use-api-query.js'
@@ -194,7 +194,9 @@ export default function WorkspaceLayout() {
           className="workspace-main min-w-0 space-y-5"
         >
           {logoutError && <StatusMessage error>{logoutError}</StatusMessage>}
-          <Outlet />
+          <Suspense fallback={<StatusMessage>در حال بارگذاری صفحه…</StatusMessage>}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

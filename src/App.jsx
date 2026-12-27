@@ -1,24 +1,43 @@
-import { useEffect } from 'react'
+import { lazy, useEffect } from 'react'
 import { BrowserRouter, Link, Route, Routes } from 'react-router'
 
 import { startSession } from './api/auth.api.js'
 
+import Button from './components/ui/Button.jsx'
+import StatusMessage from './components/ui/StatusMessage.jsx'
 import { RequireAdministrator, RequireSession } from './features/auth/RouteGuards.jsx'
 import PublicLayout from './layouts/PublicLayout.jsx'
 import WorkspaceLayout from './layouts/WorkspaceLayout.jsx'
-import AdminPage from './pages/admin/AdminPage.jsx'
-import AuditPage from './pages/admin/AuditPage.jsx'
 import FaqArchivePage from './pages/public/FaqArchivePage.jsx'
 import FaqDetailPage from './pages/public/FaqDetailPage.jsx'
 import HomePage from './pages/public/HomePage.jsx'
 import LoginPage from './pages/auth/LoginPage.jsx'
-import PasswordPage from './pages/auth/PasswordPage.jsx'
-import NotificationsPage from './pages/workspace/NotificationsPage.jsx'
-import SavedRepliesPage from './pages/tickets/SavedRepliesPage.jsx'
-import TicketDetailPage from './pages/tickets/TicketDetailPage.jsx'
-import TicketListPage from './pages/tickets/TicketListPage.jsx'
-import TicketNewPage from './pages/tickets/TicketNewPage.jsx'
 import WorkspacePage from './pages/workspace/WorkspacePage.jsx'
+
+function PageLoadError() {
+  return (
+    <div className="space-y-3">
+      <StatusMessage error>
+        صفحه بارگذاری نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.
+      </StatusMessage>
+      <Button onClick={() => window.location.reload()}>بارگذاری دوبارهٔ صفحه</Button>
+    </div>
+  )
+}
+
+// A deployment can replace a chunk while an older tab is still open.
+function lazyPage(load) {
+  return lazy(() => load().catch(() => ({ default: PageLoadError })))
+}
+
+const AdminPage = lazyPage(() => import('./pages/admin/AdminPage.jsx'))
+const AuditPage = lazyPage(() => import('./pages/admin/AuditPage.jsx'))
+const PasswordPage = lazyPage(() => import('./pages/auth/PasswordPage.jsx'))
+const NotificationsPage = lazyPage(() => import('./pages/workspace/NotificationsPage.jsx'))
+const SavedRepliesPage = lazyPage(() => import('./pages/tickets/SavedRepliesPage.jsx'))
+const TicketDetailPage = lazyPage(() => import('./pages/tickets/TicketDetailPage.jsx'))
+const TicketListPage = lazyPage(() => import('./pages/tickets/TicketListPage.jsx'))
+const TicketNewPage = lazyPage(() => import('./pages/tickets/TicketNewPage.jsx'))
 
 export default function App() {
   useEffect(() => {

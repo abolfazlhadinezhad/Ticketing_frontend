@@ -37,7 +37,7 @@ export default function HomePage() {
     <div className="space-y-12 sm:space-y-18">
       <section
         aria-labelledby="homepage-title"
-        className="grid overflow-hidden rounded-3xl bg-campus-deep text-parchment shadow-[0_20px_45px_-30px_#153a3159] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"
+        className="grid overflow-hidden rounded-3xl bg-campus-deep text-parchment shadow-campus lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"
       >
         <div className="@container relative flex flex-col justify-center px-7 py-10 before:pointer-events-none before:absolute before:inset-3 before:rounded-2xl before:border before:border-copper/25 sm:px-12 sm:py-14 sm:before:inset-4">
           <p className="mb-4 flex items-center gap-3 text-sm font-bold text-copper before:h-px before:w-5 before:shrink-0 before:bg-copper sm:text-base">

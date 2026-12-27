@@ -1,50 +1,16 @@
-import { useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 
 import { useApiQuery } from '../../hooks/use-api-query.js'
-import { getTickets, getTicketFilterOptions } from '../../api/tickets.api.js'
+import { getTickets } from '../../api/tickets.api.js'
 
 import { primaryButtonClass } from '../../components/ui/Button.jsx'
 import StatusMessage from '../../components/ui/StatusMessage.jsx'
 import { useSession } from '../../features/auth/use-session.js'
 import Pagination from '../../components/common/Pagination.jsx'
-import { priorities, statuses } from '../../features/tickets/ticket-utils.js'
-import { cardClass, fieldClass } from '../../components/ui/styles.js'
+import TicketFilters from '../../features/tickets/TicketFilters.jsx'
+import { cardClass } from '../../components/ui/styles.js'
 import { dateFormat } from '../../utils/formatters.js'
 import { TicketBadges, TicketFeedback, TicketRoute } from '../../features/tickets/TicketUi.jsx'
-
-const dateInputs = { date_from: 'از تاریخ', date_to: 'تا تاریخ' }
-
-function SelectFilter({ title, name, values, params }) {
-  return (
-    <label className="block space-y-2 text-sm font-bold">
-      <span>{title}</span>
-      <select
-        name={name}
-        defaultValue={params.get(name) || ''}
-        className={fieldClass}
-      >
-        <option value="">همه</option>
-        {Object.entries(values).map(([id, label]) => (
-          <option
-            key={id}
-            value={id}
-          >
-            {label}
-          </option>
-        ))}
-      </select>
-    </label>
-  )
-}
-
-const names = {
-  system_id: 'سامانه',
-  section_id: 'بخش',
-  subsection_id: 'زیربخش',
-  team_id: 'تیم پشتیبانی',
-  assignee_id: 'مسئول فردی',
-}
 
 const ticketScopes = {
   SUPPORTER: {
@@ -59,25 +25,19 @@ const ticketScopes = {
 
 export default function TicketListPage() {
   const { user } = useSession()
-  const { state } = useLocation()
+  const { state, search } = useLocation()
   const [params, setParams] = useSearchParams()
-  const [expanded, setExpanded] = useState(false)
-  const extraCount = Array.from(params.keys()).filter(
-    (key) => !['scope', 'page', 'q', 'status', 'priority'].includes(key),
-  ).length
   const scopes = ticketScopes[user.role] || ticketScopes.STUDENT
   const scope = params.get('scope') || Object.keys(scopes)[0]
   const request = new URLSearchParams(params)
   request.set('scope', scope)
   const query = useApiQuery(getTickets, request.toString())
-  const options = useApiQuery(getTicketFilterOptions)
   const page = Math.max(1, Number(params.get('page')) || 1)
 
-  function setFilter(key, value) {
+  function selectScope(value) {
     const next = new URLSearchParams(params)
     next.delete('page')
-    if (value) next.set(key, value)
-    else next.delete(key)
+    next.set('scope', value)
     setParams(next)
   }
 
@@ -87,7 +47,10 @@ export default function TicketListPage() {
         <div>
           <h1 className="text-3xl font-bold">{scopes[scope] || 'تیکت‌ها'}</h1>
           {query.data && (
-            <p className="mt-2 text-sm text-muted">
+            <p
+              className="mt-2 text-sm text-muted"
+              role="status"
+            >
               {query.data.count.toLocaleString('fa-IR')} تیکت
             </p>
           )}
@@ -112,7 +75,7 @@ export default function TicketListPage() {
               type="button"
               aria-pressed={scope === key}
               className="min-h-11 rounded-xl border border-line bg-surface px-3 text-sm font-bold aria-pressed:bg-campus aria-pressed:text-surface"
-              onClick={() => setFilter('scope', key)}
+              onClick={() => selectScope(key)}
             >
               {label}
             </button>
@@ -120,130 +83,18 @@ export default function TicketListPage() {
         </nav>
       )}
       {state?.notice && <StatusMessage>{state.notice}</StatusMessage>}
-      <form
-        key={params.toString()}
-        className="ticket-filters"
-        onSubmit={(event) => {
-          event.preventDefault()
-          const fields = new FormData(event.currentTarget)
-          setExpanded(false)
-          setParams(
-            Object.fromEntries([
-              ['scope', scope],
-              ...Array.from(fields).filter(([, value]) => value),
-            ]),
-          )
-        }}
-      >
-        <label className="block space-y-2 text-sm font-bold">
-          <span>شماره یا عنوان تیکت</span>
-          <input
-            type="search"
-            placeholder="شماره یا عنوان تیکت"
-            maxLength={200}
-            name="q"
-            defaultValue={params.get('q') || ''}
-            className={fieldClass}
-          />
-        </label>
-        <SelectFilter
-          title="وضعیت"
-          name="status"
-          values={statuses}
-          params={params}
-        />
-        <SelectFilter
-          title="اولویت"
-          name="priority"
-          values={priorities}
-          params={params}
-        />
-        <button
-          type="button"
-          aria-controls="extra-filters"
-          aria-expanded={expanded}
-          className="filter-toggle"
-          onClick={() => setExpanded(!expanded)}
-        >
-          فیلترهای بیشتر {extraCount > 0 && '(' + extraCount.toLocaleString('fa-IR') + ')'}{' '}
-          <span aria-hidden="true">{expanded ? '−' : '+'}</span>
-        </button>
-        <button
-          type="submit"
-          className={primaryButtonClass + ' self-end'}
-        >
-          اعمال فیلترها
-        </button>
-        <div
-          id="extra-filters"
-          hidden={!expanded}
-          className="col-span-full grid gap-3 border-t border-line pt-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5"
-        >
-          <SelectFilter
-            title="باز یا بسته"
-            name="closed"
-            values={{ false: 'باز و در جریان', true: 'بسته‌شده' }}
-            params={params}
-          />
-          {user.role === 'SUPPORTER' && (
-            <>
-              <SelectFilter
-                title="پیام جدید"
-                name="unread"
-                values={{ true: 'دارای پیام جدید' }}
-                params={params}
-              />
-              <SelectFilter
-                title="در انتظار پشتیبان"
-                name="awaiting_support"
-                values={{ true: 'منتظر پاسخ پشتیبان' }}
-                params={params}
-              />
-            </>
-          )}
-          <SelectFilter
-            title="ترتیب"
-            name="ordering"
-            values={{
-              '-updated_at': 'آخرین تغییر',
-              '-priority': 'اولویت بیشتر',
-              '-created_at': 'جدیدترین',
-            }}
-            params={params}
-          />
-          {Object.entries(dateInputs).map(([key, label]) => (
-            <label
-              key={key}
-              className="block space-y-2 text-sm font-bold"
-            >
-              <span>{label}</span>
-              <input
-                type="date"
-                name={key}
-                defaultValue={params.get(key) || ''}
-                className={fieldClass}
-              />
-            </label>
-          ))}
-          {options.data &&
-            Object.entries(names).map(([key, title]) => (
-              <SelectFilter
-                key={key}
-                title={title}
-                name={key}
-                params={params}
-                values={Object.fromEntries(options.data[key].map(({ id, name }) => [id, name]))}
-              />
-            ))}
-          {options.error && <TicketFeedback query={options} />}
-        </div>
-      </form>
+      <TicketFilters
+        params={params}
+        scope={scope}
+        role={user.role}
+        onApply={setParams}
+      />
       {Array.from(params.keys()).some((key) => !['scope', 'page'].includes(key)) && (
         <Link
-          className="inline-flex min-h-11 items-center text-sm font-bold text-campus"
-          to={'?scope=' + scope}
+          className="inline-flex min-h-11 items-center text-sm font-bold text-campus underline underline-offset-4"
+          to={'?' + new URLSearchParams({ scope })}
         >
-          حذف همهٔ فیلترها ×
+          پاک‌کردن جست‌وجو و فیلترها
         </Link>
       )}
       {!query.data ? (
@@ -259,6 +110,7 @@ export default function TicketListPage() {
                 <Link
                   className="ticket-row"
                   to={'/app/tickets/' + ticket.id}
+                  state={{ listSearch: search }}
                 >
                   <TicketBadges ticket={ticket} />
                   <h2 className="font-bold wrap-anywhere">{ticket.subject}</h2>
@@ -286,7 +138,27 @@ export default function TicketListPage() {
           />
         </>
       ) : (
-        <p className={cardClass + ' text-muted'}>تیکتی با این معیارها پیدا نشد.</p>
+        <div className={cardClass + ' flex items-center gap-4'}>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 48 48"
+            className="size-12 shrink-0 text-campus"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          >
+            <path d="M5 27 13 12h22l8 15v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2Z" />
+            <path d="M5 27h12l3 5h8l3-5h12M15 22h18" />
+          </svg>
+          <div>
+            <h2 className="font-bold">تیکتی با این معیارها پیدا نشد.</h2>
+            <p className="mt-1 text-sm leading-7 text-muted">
+              صندوق انتخابی و فیلترهای جست‌وجو را بررسی کنید.
+            </p>
+          </div>
+        </div>
       )}
     </section>
   )

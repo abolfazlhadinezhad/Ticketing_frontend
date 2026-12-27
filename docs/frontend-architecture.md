@@ -21,7 +21,7 @@ src/
 │   ├── reporting.api.js
 │   └── audit.api.js
 ├── components/
-│   ├── common/        # Pagination و پیوندهای مشترک
+│   ├── common/        # Pagination، QueryFeedback و پیوندهای مشترک
 │   └── ui/            # Button، TextField، Toast، StatusMessage و styles
 ├── hooks/              # use-api-query.js
 ├── layouts/            # PublicLayout، WorkspaceLayout
@@ -33,7 +33,7 @@ src/
 │   └── admin/         # داشبورد و گزارش عملیات
 ├── features/
 │   ├── auth/          # guardها، نقش، پیام خطا و useSession
-│   ├── tickets/       # مکالمه، عمل، تاریخچه، فایل و انتخاب مسیر
+│   ├── tickets/       # فیلتر، مکالمه، عملیات، تاریخچه، فایل و انتخاب مسیر
 │   ├── faq/           # کارت، رأی، فرم پاسخ و ابزارهای نمایش
 │   └── admin/         # AnalyticsDashboard
 ├── utils/              # قالب تاریخ مشترک
@@ -42,11 +42,15 @@ src/
 
 `App.jsx` مسیرهای سراسری را تعریف می‌کند. صفحه پارامتر route و query string را می‌خواند و قابلیت‌های مرتبط را کنار هم قرار می‌دهد. اجزای `components/ui` و `components/common` بین حوزه‌ها مشترک‌اند. `features/tickets/ticket-utils.js` فقط برچسب‌های وضعیت، اولویت و پیام خطای تیکت را دارد. `route-options.js` انتخاب‌های وابسته و بارگیری کاتالوگ را مدیریت می‌کند.
 
+صفحه‌های تیکت، اعلان، تغییر رمز و مدیریت هنگام ورود به مسیر با `lazy` بارگیری می‌شوند. `WorkspaceLayout` هنگام انتظار منو را نگه می‌دارد. اگر فایل صفحه دریافت نشود، کاربر می‌تواند همان نشانی را دوباره بارگذاری کند.
+
+`TicketFilters` گزینه‌های سامانه، تیم و مسئول را هنگام اولین باز کردن پنل فیلتر می‌گیرد. تا قبل از رسیدن پاسخ یا در صورت خطا، مقادیر نشانی حفظ می‌شوند. پیوند بازگشت از جزئیات، عبارت جست‌وجو، فیلترها و شمارهٔ صفحه را از وضعیت مسیریابی بازیابی می‌کند.
+
 ## API و state
 
 صفحه یا کامپوننت، تابع نام‌دار حوزه را از `api/` وارد می‌کند. تابع مسیر و روش HTTP، بدنه و پارامترها را می‌سازد. `client.js` تنها نقطهٔ Fetch و XMLHttpRequest است. `auth.api.js` ذخیرهٔ access در حافظه، قفل تغییر cookie، refresh یکپارچه و retry پس از انقضا را دارد. `useSession` از `useSyncExternalStore` برای مشاهدهٔ snapshot نشست استفاده می‌کند. UI به refresh cookie دسترسی مستقیم ندارد. `RouteGuards` وضعیت نشست و بررسی مستقل مدیر را به rendering و redirect تبدیل می‌کند.
 
-`useApiQuery(request, params, options)` وضعیت loading/ready/error، داده، لغو با AbortController و تلاش دوباره را مدیریت می‌کند. هر ورودی سریال‌پذیر و تابع API به همراه viewer هویت درخواست را مشخص می‌کند. `enabled` اجرای وابسته، `revision` تازه‌سازی بعد از mutation، و `signedIn` personalization را کنترل می‌کند. در retry و revision دادهٔ فعلی تا دریافت نتیجه حفظ می‌شود. در تغییر کلید، نتیجهٔ قبلی به UI جدید تعلق ندارد. state فرم‌، باز بودن پنل‌ها و progress محلی است. فیلترهای قابل اشتراک و عبارت جست‌وجو در URL نگه‌داری می‌شوند.
+`useApiQuery(request, params, options)` وضعیت loading/ready/error، داده، لغو با AbortController و تلاش دوباره را مدیریت می‌کند. هر ورودی سریال‌پذیر و تابع API به همراه viewer هویت درخواست را مشخص می‌کند. `enabled` اجرای وابسته، `revision` تازه‌سازی بعد از mutation، و `signedIn` personalization را کنترل می‌کند. تلاش دوباره، پیام خطا را فوراً به وضعیت بارگذاری تغییر می‌دهد. هنگام تغییر revision، دادهٔ فعلی تا دریافت نتیجه حفظ می‌شود. در تغییر کلید، نتیجهٔ قبلی به UI جدید تعلق ندارد. state فرم‌، باز بودن پنل‌ها و progress محلی است. فیلترهای قابل اشتراک و عبارت جست‌وجو در URL نگه‌داری می‌شوند.
 
 جهت وابستگی: `App → pages/layouts → features/components/hooks → api → client`. ماژول حوزه می‌تواند از `auth.api.js` برای درخواست محافظت‌شده استفاده کند. `api/` هیچ import از صفحه یا کامپوننت ندارد. فقط URLهای تصویر و دانلود عمومی از دادهٔ سرور مستقیماً به عنصر HTML داده می‌شوند.
 

@@ -1,5 +1,53 @@
 {
   "skills": {
+    "21st": {
+      "commit": "f52b22843b9554c2629f29b1effee5f635ebe8db",
+      "computedHash": "936f9912856c3ec997d07abecca30c9f0913675c6e0642b43031d2969c964195",
+      "installMode": "copy",
+      "skillPath": "skills/21st/SKILL.md",
+      "source": "21st-dev/skill",
+      "sourceType": "github"
+    },
+    "21st-design-sync": {
+      "commit": "f52b22843b9554c2629f29b1effee5f635ebe8db",
+      "computedHash": "d70e17791930c263b13e7cb52c03eab8c04d19b5d0553340b6a670ac770f75da",
+      "installMode": "copy",
+      "skillPath": "skills/21st-design-sync/SKILL.md",
+      "source": "21st-dev/skill",
+      "sourceType": "github"
+    },
+    "21st-registry": {
+      "commit": "f52b22843b9554c2629f29b1effee5f635ebe8db",
+      "computedHash": "dffdbb485d3dd2eac6c414dec5b4b8622bfec34615d64c7f7d405b54da5db7b5",
+      "installMode": "copy",
+      "skillPath": "skills/21st-registry/SKILL.md",
+      "source": "21st-dev/skill",
+      "sourceType": "github"
+    },
+    "21st-video": {
+      "commit": "f52b22843b9554c2629f29b1effee5f635ebe8db",
+      "computedHash": "40c56918ee9234831f4deb21ce62037d1660dba164e6a711ab6f591721d662ac",
+      "installMode": "copy",
+      "skillPath": "skills/21st-video/SKILL.md",
+      "source": "21st-dev/skill",
+      "sourceType": "github"
+    },
+    "astryx": {
+      "commit": "ee049cfd2b2846ce46bf9e89be9e9b0d0337e2c7",
+      "computedHash": "2371b28458bf63a85e8fca1f9d06388863cb4bdda3c77e4cfae08042d0a1225f",
+      "installMode": "copy",
+      "skillPath": "plugins/astryx/skills/astryx/SKILL.md",
+      "source": "meta/astryx",
+      "sourceType": "github"
+    },
+    "context7-cli": {
+      "commit": "3925157a3b3e931f5e8fc8538d2c6ba73568f2b8",
+      "computedHash": "e66515158ade1b2b2199019287469a70beb4f06174561183291b43650fe2ff3a",
+      "installMode": "copy",
+      "skillPath": "skills/context7-cli/SKILL.md",
+      "source": "upstash/context7",
+      "sourceType": "github"
+    },
     "design-taste-frontend": {
       "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
       "computedHash": "b10eab0a9684cd09cf34c31ef04a3bf530a5f4404422f9c520d42372d670c7fc",
@@ -8,12 +56,60 @@
       "source": "Leonxlnx/taste-skill",
       "sourceType": "github"
     },
+    "find-docs": {
+      "commit": "3925157a3b3e931f5e8fc8538d2c6ba73568f2b8",
+      "computedHash": "afc855bea55d79370dbf8c5680d41e3e0d228cb5d70c359de3f5468624b07d2d",
+      "installMode": "copy",
+      "skillPath": "skills/find-docs/SKILL.md",
+      "source": "upstash/context7",
+      "sourceType": "github"
+    },
     "frontend-design": {
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
       "installMode": "copy",
       "skillPath": "skills/frontend-design/SKILL.md",
       "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "hairline-adopt": {
+      "commit": "034f4bf9902c6adcf3cf39d82f85e6010cb4e094",
+      "computedHash": "d4edc63a5894714202043b8b591ad6ef568b1f9ec4f3e8ef003d0765cf55914f",
+      "installMode": "copy",
+      "skillPath": "skills/hairline-adopt/SKILL.md",
+      "source": "lucasmarkes/hairline",
+      "sourceType": "github"
+    },
+    "hairline-create": {
+      "commit": "034f4bf9902c6adcf3cf39d82f85e6010cb4e094",
+      "computedHash": "e594dafa7ac7f2c02939ba7863b46ee4789375931bc53267dec8b2b029cea3a4",
+      "installMode": "copy",
+      "skillPath": "skills/hairline-create/SKILL.md",
+      "source": "lucasmarkes/hairline",
+      "sourceType": "github"
+    },
+    "hallmark": {
+      "commit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+      "computedHash": "e5d4ee5cf0af2dcc81a23ef49b587fbfd71236ff9f9df9da12d3bf347e26e572",
+      "installMode": "copy",
+      "skillPath": "skills/hallmark/SKILL.md",
+      "source": "Nutlope/hallmark",
+      "sourceType": "github"
+    },
+    "playwright-cli": {
+      "commit": "e21cc1fbaaff0f57dedc4e1a07f174978f729403",
+      "computedHash": "96f6387ae279535deef88f8cb397c60b5bc4a3902c7f987e1b44920f746cd277",
+      "installMode": "copy",
+      "skillPath": "skills/playwright-cli/SKILL.md",
+      "source": "microsoft/playwright-cli",
+      "sourceType": "github"
+    },
+    "reverse-engineer-anything": {
+      "commit": "e502649c312e22324890780769e35f3b5072a0e9",
+      "computedHash": "d0223de230cb4078141ecf7aa81587ed0562110d62b850fa6778dd72887763cc",
+      "installMode": "copy",
+      "skillPath": ".agents/skills/reverse-engineer-anything/SKILL.md",
+      "source": "morluto/rea",
       "sourceType": "github"
     },
     "tailwind-design-system": {
@@ -30,6 +126,14 @@
       "installMode": "copy",
       "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
+    "unslop": {
+      "commit": "86c7e48a902b3ebab404a79489efdf16ae068773",
+      "computedHash": "3f6b03fb1de57e2e2fca0adb30f6c5329e3150cbb90c41d3efe3cc6b422e8d0f",
+      "installMode": "copy",
+      "skillPath": "skills/unslop/SKILL.md",
+      "source": "heydamir/unslop",
       "sourceType": "github"
     },
     "vercel-react-best-practices": {

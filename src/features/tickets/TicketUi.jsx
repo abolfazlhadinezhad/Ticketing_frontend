@@ -1,28 +1,12 @@
-import StatusMessage from '../../components/ui/StatusMessage.jsx'
+import QueryFeedback from '../../components/common/QueryFeedback.jsx'
 import { priorities, statuses, ticketError } from './ticket-utils.js'
 
 export function TicketFeedback({ query }) {
-  if (query.error) {
-    return (
-      <div className="space-y-2">
-        <StatusMessage error>{ticketError(query.error)}</StatusMessage>
-        <button
-          type="button"
-          className="min-h-11 px-2 font-bold text-campus underline"
-          onClick={query.retry}
-        >
-          تلاش دوباره
-        </button>
-      </div>
-    )
-  }
   return (
-    <p
-      role="status"
-      className="loading-line"
-    >
-      در حال دریافت اطلاعات…
-    </p>
+    <QueryFeedback
+      query={query}
+      formatError={ticketError}
+    />
   )
 }
 

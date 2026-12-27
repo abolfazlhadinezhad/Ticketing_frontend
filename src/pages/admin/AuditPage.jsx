@@ -6,7 +6,7 @@ import { getAuditEvents } from '../../api/audit.api.js'
 import Pagination from '../../components/common/Pagination.jsx'
 import { cardClass } from '../../components/ui/styles.js'
 import { dateFormat } from '../../utils/formatters.js'
-import { TicketFeedback } from '../../features/tickets/TicketUi.jsx'
+import QueryFeedback from '../../components/common/QueryFeedback.jsx'
 
 export default function AuditPage() {
   const [page, setPage] = useState(1)
@@ -15,7 +15,7 @@ export default function AuditPage() {
     <section className="space-y-4">
       <h1 className="text-3xl font-bold">گزارش عملیات مدیریتی</h1>
       {!list.data ? (
-        <TicketFeedback query={list} />
+        <QueryFeedback query={list} />
       ) : list.data.count ? (
         <>
           <ul className="space-y-3">

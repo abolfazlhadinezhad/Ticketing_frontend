@@ -38,8 +38,9 @@ function TicketDetail({ id }) {
       () => setReadError(true),
     )
   }, [openedId])
-  const returnTo =
+  const defaultList =
     user.role === 'SUPPORTER' && ticket?.created_by_me ? '/app/tickets?scope=mine' : '/app/tickets'
+  const returnTo = state?.listSearch ? '/app/tickets' + state.listSearch : defaultList
   const canUseSavedReplies =
     (user.role === 'ADMIN' && user.capabilities.can_view_admin_dashboard) ||
     (user.role === 'SUPPORTER' && ticket && !ticket.created_by_me)
@@ -77,7 +78,7 @@ function TicketDetail({ id }) {
                 <TicketRoute route={ticket.route} />
               </p>
               <p>
-                تیم مسئول — <bdi>{ticket.assigned_team.name}</bdi>
+                <span className="font-bold">تیم مسئول</span> <bdi>{ticket.assigned_team.name}</bdi>
                 {ticket.assignee && (
                   <>
                     {' '}
@@ -86,7 +87,8 @@ function TicketDetail({ id }) {
                 )}
               </p>
               <p>
-                ثبت‌کننده — <bdi>{ticket.created_by.display_name}</bdi>
+                <span className="font-bold">ثبت‌کننده</span>{' '}
+                <bdi>{ticket.created_by.display_name}</bdi>
               </p>
               <time dateTime={ticket.created_at}>
                 {dateFormat.format(new Date(ticket.created_at))}
@@ -95,7 +97,6 @@ function TicketDetail({ id }) {
           </header>
           <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(21rem,32%)]">
             <div className="min-w-0">
-              {' '}
               <TicketConversation
                 ticketId={id}
                 userId={user.id}
@@ -106,7 +107,6 @@ function TicketDetail({ id }) {
               />
             </div>
             <div className="min-w-0 space-y-4">
-              {' '}
               <TicketActions
                 ticket={ticket}
                 onChange={update}
@@ -124,7 +124,7 @@ function TicketDetail({ id }) {
                 revision={revision}
               />
             </div>
-          </div>{' '}
+          </div>
         </>
       ) : (
         <TicketFeedback query={query} />

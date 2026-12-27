@@ -107,6 +107,62 @@ test('creates a routed ticket, exchanges messages and transfers access on the li
   }
 })
 
+test('preserves inbox filters on return and when filter options fail to load', async ({ page }) => {
+  test.skip(!password, 'Seed demo accounts and the ticket catalog.')
+  await signIn(page, 'DEMO-IT')
+  let requests = 0
+  await page.route('**/api/v1/tickets/filter-options/', async (route) => {
+    requests += 1
+    if (requests === 2) await route.abort()
+    else await route.continue()
+  })
+
+  await page.getByRole('link', { name: 'صندوق تیکت‌ها' }).click()
+  const rows = page.getByRole('list', { name: 'فهرست تیکت‌ها' })
+  await expect(rows).toBeVisible()
+  expect(requests).toBe(0)
+  const more = page.getByRole('button', { name: /فیلترهای بیشتر/ })
+  const apply = page.getByRole('button', { name: 'اعمال فیلترها' })
+  await more.click()
+  const system = page.getByRole('combobox', { name: 'سامانه', exact: true })
+  const [id] = await system.selectOption({ index: 1 })
+  await apply.click()
+  await expect(page).toHaveURL(new RegExp('system_id=' + id))
+  const listUrl = page.url()
+  await rows.getByRole('link').first().click()
+  await page.getByRole('link', { name: 'بازگشت به تیکت‌ها' }).click()
+  await expect(page).toHaveURL(listUrl)
+  await more.click()
+  await expect(page.getByRole('alert')).toContainText('ارتباط با سامانه برقرار نشد')
+  await page.getByLabel('شماره یا عنوان تیکت').fill('  هیچ نتیجه‌ای برای این عبارت نداریم  ')
+  await apply.click()
+  await expect(page.getByText('تیکتی با این معیارها پیدا نشد.')).toBeVisible()
+  expect(new URL(page.url()).searchParams.get('system_id')).toBe(id)
+  await more.click()
+  await page.getByRole('button', { name: 'تلاش دوباره' }).click()
+  await expect(system).toHaveValue(id)
+  await page.getByLabel('از تاریخ').fill('2026-03-04')
+  await page.getByLabel('تا تاریخ').fill('2026-03-03')
+  await apply.click()
+  await expect(page.getByRole('alert')).toContainText('تاریخ پایان')
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  }
+})
+
+test('recovers from a failed workspace page download without losing the URL', async ({ page }) => {
+  test.skip(!password, 'Seed demo accounts and the ticket catalog.')
+  await signIn(page, 'DEMO-IT')
+  const chunk = /\/TicketListPage(?:-[\w-]+)?\.jsx?(?:\?.*)?$/
+  await page.route(chunk, (route) => route.abort(), { times: 1 })
+  await page.getByRole('link', { name: 'صندوق تیکت‌ها' }).click()
+  await expect(page.getByRole('alert')).toContainText('صفحه بارگذاری نشد')
+  await page.getByRole('button', { name: 'بارگذاری دوبارهٔ صفحه' }).click()
+  await expect(page).toHaveURL(/\/app\/tickets$/)
+  await expect(page.getByRole('heading', { name: 'صندوق ورودی', exact: true })).toBeVisible()
+})
+
 test('supporter cannot open the ticket creation form', async ({ page }) => {
   test.skip(!password, 'Seed demo accounts and the ticket catalog.')
   await signIn(page, 'DEMO-IT')

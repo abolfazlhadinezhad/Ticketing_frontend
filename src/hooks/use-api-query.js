@@ -7,10 +7,11 @@ export function useApiQuery(
   params = null,
   { enabled = true, revision = 0, signedIn = false, viewer = '' } = {},
 ) {
-  // Serialize request parameters so equivalent objects do not trigger duplicate fetches.
-  const key = JSON.stringify([params, signedIn, viewer, enabled])
   const [result, setResult] = useState(null)
   const [attempt, setAttempt] = useState(0)
+
+  // A retry resets the error immediately. Background revisions keep the current data.
+  const key = JSON.stringify([params, signedIn, viewer, enabled, attempt])
 
   useEffect(() => {
     if (!enabled) return
@@ -28,7 +29,7 @@ export function useApiQuery(
     )
     // Prevent a late response from replacing data for a different page or viewer.
     return () => controller.abort()
-  }, [request, key, enabled, signedIn, revision, attempt])
+  }, [request, key, enabled, signedIn, revision])
 
   return {
     ...(result?.request === request && result.key === key ? result : loading),

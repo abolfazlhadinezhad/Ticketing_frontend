@@ -40,7 +40,7 @@
 | GET | `/tickets/` | `getTickets` | `TicketListPage` | `scope,status,closed,unread,awaiting_support,priority,system_id,section_id,subsection_id,team_id,assignee_id,date_from,date_to,q,ordering`, pagination | P<TicketSummary> | A + scope | 400,401,403؛ فهرست مجاز |
 | POST | `/tickets/` | `createTicket` | `TicketNewPage` | `{system_id,section_id,subsection_id?,assignee_id?,subject,body,priority?}` و attachments تکراری در multipart | 201 TicketDetail | دانشجوی فعال | 400,403,413؛ ایجاد |
 | GET | `/tickets/overview/` | `getTicketOverview` | `WorkspacePage` | — | شمارنده‌های overview | A | 401؛ خلاصه پنل |
-| GET | `/tickets/filter-options/` | `getTicketFilterOptions` | `TicketListPage` | — | آرایهٔ `{id,name}` برای هر فیلتر مسیر، تیم و مسئول | A | 401؛ فیلترهای مجاز |
+| GET | `/tickets/filter-options/` | `getTicketFilterOptions` | `TicketFilters` | — | آرایهٔ `{id,name}` برای هر فیلتر مسیر، تیم و مسئول | A | 401؛ فیلترهای مجاز |
 | GET | `/tickets/upload-options/` | `getTicketUploadOptions` | `TicketFiles` | — | `{max_files,limits}` (سقف بایت بر اساس پسوند) | A | 401؛ محدودیت فایل |
 | GET | `/tickets/{id}/` | `getTicketDetails` | `TicketDetailPage` | id | TicketDetail | A + مشاهده | 401,404؛ جزئیات |
 | GET | `/tickets/{id}/messages/` | `getTicketMessages` | `TicketConversation` | id, pagination | P<Message> | A + مشاهده | 400,401,404؛ مکالمه |

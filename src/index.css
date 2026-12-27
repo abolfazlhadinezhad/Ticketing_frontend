@@ -71,12 +71,20 @@
   --color-campus-deep: #153a31;
   --color-copper: #efcc97;
   --color-alert: #a12533;
+  --color-campus-glow: #39837260;
+  --color-official: #edf5f0;
+  --color-summary-open: #b77c28;
+  --color-summary-closed: #75968b;
+  --shadow-campus: 0 20px 45px -30px #153a3159;
 }
 
 @layer base {
   body {
     @apply bg-paper text-ink antialiased;
   }
+
+  h1, h2 { text-wrap: balance; }
+  button:enabled:active { filter: brightness(.92); }
 
   :focus-visible {
     outline: 2px solid currentColor;
@@ -87,9 +95,9 @@
 .campus-pattern {
   background-color: var(--color-campus-deep);
   background-image:
-    radial-gradient(circle at 20% 12%, #39837260, transparent 56%),
-    linear-gradient(#ffffff0c 1px, transparent 1px),
-    linear-gradient(90deg, #ffffff0c 1px, transparent 1px);
+    radial-gradient(circle at 20% 12%, var(--color-campus-glow), transparent 56%),
+    linear-gradient(--alpha(var(--color-surface) / 5%) 1px, transparent 1px),
+    linear-gradient(90deg, --alpha(var(--color-surface) / 5%) 1px, transparent 1px);
   background-size: auto, 32px 32px, 32px 32px;
 }
 
@@ -99,16 +107,16 @@
   bottom: -9rem;
   width: 24rem;
   height: 24rem;
-  border: 1px solid #f6cf9950;
+  border: 1px solid --alpha(var(--color-copper) / 31%);
   border-radius: 50%;
-  box-shadow: 0 0 0 2.5rem #ffffff08, 0 0 0 5rem #ffffff06;
+  box-shadow: 0 0 0 2.5rem --alpha(var(--color-surface) / 3%), 0 0 0 5rem --alpha(var(--color-surface) / 2%);
   content: "";
   pointer-events: none;
 }
 
 .university-background, .workspace-main {
   background-image:
-    radial-gradient(ellipse at 50% 20%, #f8f6efdb, transparent 75%),
+    radial-gradient(ellipse at 50% 20%, --alpha(var(--color-paper) / 86%), transparent 75%),
     url("./assets/campus-pattern.svg");
 }
 .analytics-meter::-webkit-meter-bar {
@@ -151,7 +159,7 @@
 .workspace-main { padding: clamp(1.25rem,2.4vw,3rem); }
 .workspace-menu {
   @apply flex flex-col gap-1.5 bg-campus-deep p-4 text-surface;
-  background-image: repeating-radial-gradient(circle at 0% 100%,transparent 0 18px,#efcc971a 19px,transparent 20px 30px);
+  background-image: repeating-radial-gradient(circle at 0% 100%,transparent 0 18px,--alpha(var(--color-copper) / 10%) 19px,transparent 20px 30px);
   background-position: bottom;
   background-repeat: no-repeat;
   background-size: 100% 14rem;
@@ -166,13 +174,13 @@
 .workspace-link {
   @apply flex min-h-12 items-center gap-3 rounded-xl px-3 text-base font-medium transition-colors hover:bg-white/10;
 }
-.workspace-link[aria-current] { @apply bg-parchment font-extrabold text-campus-deep; }
+.workspace-link[aria-current] { @apply bg-parchment font-extrabold text-campus-deep; transition: none; }
 .workspace-hero {
-  background: linear-gradient(90deg, #153a3112, #153a31 58%), url("./assets/campus.jpg") left 48% / 65% auto no-repeat, var(--color-campus-deep);
+  background: linear-gradient(90deg, --alpha(var(--color-campus-deep) / 7%), var(--color-campus-deep) 58%), url("./assets/campus.jpg") left 48% / 65% auto no-repeat, var(--color-campus-deep);
 }
 .summary-item { border-block-start: 3px solid var(--color-campus); }
-li:nth-child(2) > .summary-item { border-block-start-color: #b77c28; }
-li:nth-child(3) > .summary-item { border-block-start-color: #75968b; }
+li:nth-child(2) > .summary-item { border-block-start-color: var(--color-summary-open); }
+li:nth-child(3) > .summary-item { border-block-start-color: var(--color-summary-closed); }
 .ticket-filters {
   @apply grid items-end gap-3 rounded-2xl border border-line bg-surface p-4;
   grid-template-columns: minmax(12rem,2fr) repeat(2,minmax(8rem,1fr)) auto auto;
@@ -218,9 +226,9 @@ li:nth-child(3) > .summary-item { border-block-start-color: #75968b; }
 .faq-more { @apply w-full justify-between border-t border-line pt-3 text-sm; }
 .faq-more span { @apply grid size-9 place-items-center rounded-full bg-campus/10 text-lg transition-colors; }
 .faq-preview:hover .faq-more span { @apply bg-campus text-surface; }
-.official-answer { background: linear-gradient(100deg, #fff, #edf5f0); }
+.official-answer { background: linear-gradient(100deg, var(--color-surface), var(--color-official)); }
 .official-answer .answer-avatar { @apply bg-campus text-copper; }
-.answer-card > p { max-width: 78ch; }
+.answer-card > p { max-width: 72ch; }
 @media (max-width: 72rem) {
   .ticket-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .ticket-filters > label:first-child { grid-column: 1 / -1; }
@@ -234,10 +242,12 @@ li:nth-child(3) > .summary-item { border-block-start-color: #75968b; }
   .workspace-link { @apply min-h-11 gap-1.5 px-2 text-sm; }
   .workspace-link svg { width: 1.1rem; }
   .workspace-main { padding: 1.1rem .85rem; }
-  .workspace-hero { background: linear-gradient(90deg,#153a3199,#153a31), url("./assets/campus.jpg") center / cover; }
+  .workspace-hero { background: linear-gradient(90deg,--alpha(var(--color-campus-deep) / 60%),var(--color-campus-deep)), url("./assets/campus.jpg") center / cover; }
 }
 @media (max-width: 32rem) {
+  .ticket-filters { @apply gap-2 p-3; }
   .ticket-filters > button { padding-inline: .35rem; }
+  .ticket-filters .filter-toggle { gap: .25rem; }
   .workspace-main h1 { font-size: 1.5rem; }
   .workspace-main :is(input,textarea,select) { font-size: 1rem; }
   .conversation-list { padding: .65rem; }

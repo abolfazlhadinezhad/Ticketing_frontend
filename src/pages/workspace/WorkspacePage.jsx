@@ -1,14 +1,13 @@
 import { Link } from 'react-router'
 
 import { useApiQuery } from '../../hooks/use-api-query.js'
-import { TicketBadges } from '../../features/tickets/TicketUi.jsx'
+import { TicketBadges, TicketFeedback } from '../../features/tickets/TicketUi.jsx'
 import { dateFormat } from '../../utils/formatters.js'
 import { getTickets, getTicketOverview } from '../../api/tickets.api.js'
 
 import { primaryButtonClass } from '../../components/ui/Button.jsx'
 import { useSession } from '../../features/auth/use-session.js'
 import { cardClass } from '../../components/ui/styles.js'
-import { TicketFeedback } from '../../features/tickets/TicketUi.jsx'
 
 const workspaceTitles = {
   STUDENT: 'پنل دانشجو',
@@ -20,7 +19,7 @@ export default function WorkspacePage() {
   const { user } = useSession()
   const overview = useApiQuery(getTicketOverview)
   const scope = { STUDENT: 'mine', SUPPORTER: 'queue', ADMIN: 'all' }[user.role]
-  const recent = useApiQuery(getTickets, 'scope=' + scope + '&ordering=-updated_at')
+  const recent = useApiQuery(getTickets, 'scope=' + scope + '&ordering=-updated_at&page_size=5')
   const summaries =
     user.role === 'STUDENT'
       ? [
@@ -103,7 +102,7 @@ export default function WorkspacePage() {
           <TicketFeedback query={recent} />
         ) : recent.data.count ? (
           <ul className="divide-y divide-line">
-            {recent.data.results.slice(0, 5).map((ticket) => (
+            {recent.data.results.map((ticket) => (
               <li key={ticket.id}>
                 <Link
                   to={'/app/tickets/' + ticket.id}

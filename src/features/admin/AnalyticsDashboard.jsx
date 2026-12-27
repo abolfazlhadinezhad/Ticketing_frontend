@@ -8,7 +8,7 @@ import Pagination from '../../components/common/Pagination.jsx'
 import { priorities, statuses } from '../tickets/ticket-utils.js'
 import { cardClass, fieldClass } from '../../components/ui/styles.js'
 import { feedbackTags } from '../tickets/feedback-options.js'
-import { TicketFeedback } from '../tickets/TicketUi.jsx'
+import QueryFeedback from '../../components/common/QueryFeedback.jsx'
 
 const count = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 })
 const day = new Intl.DateTimeFormat('fa-IR', { month: 'short', day: 'numeric' })
@@ -178,7 +178,7 @@ export default function AnalyticsDashboard() {
         )}
       </div>
       {!data ? (
-        <TicketFeedback query={overview} />
+        <QueryFeedback query={overview} />
       ) : (
         <>
           <dl className="admin-metrics grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
@@ -247,7 +247,7 @@ export default function AnalyticsDashboard() {
             </div>
             <h3 className="font-bold">نقدهای متنی</h3>
             {!reviews.data ? (
-              <TicketFeedback query={reviews} />
+              <QueryFeedback query={reviews} />
             ) : reviews.data.count ? (
               <>
                 <ul className="space-y-2">

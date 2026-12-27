@@ -22,9 +22,17 @@ npm run test:e2e -- --workers=1
 
 ## CI و اجرای تست کامل
 
-Workflow فرانت‌اند دو مخزن را در کنار هم checkout می‌کند، با `npm ci` وابستگی‌های پین‌شده را نصب می‌کند، lint و build و دو تست واحد را اجرا می‌کند و PostgreSQL، Django و Nginx را به کمک Compose بالا می‌آورد. رمزهای تصادفی دادهٔ ساختگی و مسیر مدیر فقط در محیط همان job تولید می‌شوند. Playwright هر ۱۷ سناریو را با یک worker اجرا و محیط آزمایشی را پاک می‌کند.
+Workflow فرانت‌اند دو مخزن را در کنار هم checkout می‌کند، با `npm ci` وابستگی‌های پین‌شده را نصب می‌کند، قالب‌بندی، lint، تست‌های واحد و build را بررسی می‌کند و PostgreSQL، Django و Nginx را به کمک Compose بالا می‌آورد. رمزهای تصادفی دادهٔ ساختگی و مسیر مدیر فقط در محیط همان job تولید می‌شوند. Playwright تست‌های مرورگر را با یک worker اجرا و محیط آزمایشی را پاک می‌کند.
 
 برای اجرای محلی با Chrome نصب‌شده می‌توان `TICKETING_BROWSER_CHANNEL=chrome` را تنظیم کرد. برای تست کامل مدیر، `TICKETING_E2E_ADMIN_ENTRY` و `TICKETING_E2E_ADMIN_PASSWORD` لازم‌اند. برای تمام حساب‌های seed مقدار `TICKETING_DEMO_PASSWORD` را مطابق رمز زمان seed مشخص کنید. [گزارش آزمون اسپرینت سوم](https://github.com/abolfazlhadinezhad/Ticketing_Backend/blob/main/docs/testing.md)
+
+## مهارت‌های محلی Codex
+
+از ریشهٔ مخزن دستور `npx --yes skills install --agent codex --frozen-lockfile` را اجرا کنید. نسخه‌ها و مسیرهای اصلی در `skills-lock.json` ثبت شده‌اند. پوشهٔ محلی `.agents/skills/` وارد Git یا تصویر Docker نمی‌شود. برنامه برای اجرا به این ابزارها وابسته نیست.
+
+- Playwright CLI برای بررسی مرورگر و Context7 برای جست‌وجوی مستندات کتابخانه‌ها کاربرد دارند. در پرس‌وجوی مستندات فقط نام کتابخانه و موضوع عمومی را وارد کنید.
+- Hallmark، Unslop و بررسی آفلاین 21st برای ارزیابی ظاهر و خوانایی به کار می‌روند. برای بازبینی معمول رابط نیازی به انتشار طرح، ساخت ویدئو یا اتصال حساب نیست.
+- Astryx مرجع اجزای رابط است. پیاده‌سازی فعلی از React و Tailwind استفاده می‌کند. Hairline برای تصویرسازی و REA برای بررسی خروجی build در دسترس‌اند.
 
 ## قالب‌بندی سورس
 
