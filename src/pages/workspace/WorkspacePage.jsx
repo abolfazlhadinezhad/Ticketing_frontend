@@ -5,20 +5,18 @@ import { TicketBadges, TicketFeedback } from '../../features/tickets/TicketUi.js
 import { dateFormat } from '../../utils/formatters.js'
 import { getTickets, getTicketOverview } from '../../api/tickets.api.js'
 
-import { primaryButtonClass } from '../../components/ui/Button.jsx'
 import { useSession } from '../../features/auth/use-session.js'
 import { cardClass } from '../../components/ui/styles.js'
 
 const workspaceTitles = {
   STUDENT: 'پنل دانشجو',
   SUPPORTER: 'پنل پشتیبان',
-  ADMIN: 'پنل مدیر',
 }
 
 export default function WorkspacePage() {
   const { user } = useSession()
   const overview = useApiQuery(getTicketOverview)
-  const scope = { STUDENT: 'mine', SUPPORTER: 'queue', ADMIN: 'all' }[user.role]
+  const scope = { STUDENT: 'mine', SUPPORTER: 'queue' }[user.role]
   const recent = useApiQuery(getTickets, 'scope=' + scope + '&ordering=-updated_at&page_size=5')
   const summaries =
     user.role === 'STUDENT'
@@ -40,14 +38,6 @@ export default function WorkspacePage() {
           <p className="mt-4 leading-8 text-surface/85">
             <bdi>{user.display_name}</bdi>، به سامانه خوش آمدید.
           </p>
-          {user.capabilities.can_view_admin_dashboard && (
-            <Link
-              to="/app/admin/analytics"
-              className={`${primaryButtonClass} mt-5 border border-surface/35`}
-            >
-              داشبورد مدیریت
-            </Link>
-          )}
         </div>
         <div className="relative z-10 mt-6 flex flex-wrap gap-3">
           <Link

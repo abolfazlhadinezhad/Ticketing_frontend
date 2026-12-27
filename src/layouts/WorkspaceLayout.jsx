@@ -8,7 +8,7 @@ import { signOut } from '../api/auth.api.js'
 import TicketCreateLink from '../components/common/TicketCreateLink.jsx'
 import StatusMessage from '../components/ui/StatusMessage.jsx'
 import { authErrorMessage } from '../features/auth/messages.js'
-import { roleOptions } from '../features/auth/roles.js'
+import { publicLoginRoles } from '../features/auth/roles.js'
 import { useSession } from '../features/auth/use-session.js'
 
 import mark from '../assets/university-mark.svg'
@@ -20,7 +20,6 @@ const paths = {
   tickets: 'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4z M14 6v2m0 3v2m0 3v2',
   new: 'M4 12h16 M12 4v16',
   lock: 'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
-  chart: 'M4 3v18h17M9 16v-4m5 4V6m5 10V9',
 }
 function NavIcon({ name }) {
   return (
@@ -76,7 +75,7 @@ export default function WorkspaceLayout() {
   }
 
   if (!user) return null
-  const role = roleOptions.find(({ value }) => value === user.role)
+  const role = publicLoginRoles.find(({ value }) => value === user.role)
   return (
     <div className="min-h-dvh">
       <a
@@ -179,15 +178,6 @@ export default function WorkspaceLayout() {
             <NavIcon name="lock" />
             تغییر رمز عبور
           </NavLink>
-          {user.capabilities.can_view_admin_dashboard && (
-            <NavLink
-              to="/app/admin/analytics"
-              className="workspace-link"
-            >
-              <NavIcon name="chart" />
-              داشبورد مدیریت
-            </NavLink>
-          )}
         </nav>
         <main
           id="main"

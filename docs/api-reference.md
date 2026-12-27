@@ -17,7 +17,6 @@
 | POST | `/auth/refresh/` | `refreshSession` | `startSession` در App/RouteGuards/LoginPage؛ `sessionRequest` | cookie + CSRF | `{access,expires_in,user}` + cookie جدید | refresh | 401,403؛ بازیابی و چرخش توکن |
 | POST | `/auth/logout/` | `signOut` | `WorkspaceLayout` | cookie + CSRF | 204 | cookie در صورت وجود | 403؛ خروج |
 | GET | `/auth/me/` | — | — | — | `UserSelf` | A | 401؛ کاربر جاری |
-| GET | `/auth/admin-access/` | `checkAdminAccess` | `RequireAdministrator` | — | 204 | M + نشست مدیر | 401,403؛ بررسی ورود مدیریتی |
 | POST | `/auth/password/change/` | `changePassword` | `PasswordPage` | `{current_password,new_password}` + CSRF | 204 | A | 400,401,403؛ تغییر رمز و ابطال نشست |
 
 `UserSelf`: `id,display_name,first_name,last_name,role,capabilities` شامل `can_create_ticket,can_support_tickets,can_post_faq_answer,can_view_admin_dashboard`.
@@ -91,20 +90,17 @@
 
 Post: `id,slug,question,excerpt,category,published_at,is_featured,answer_count,has_official_answer,cover_image`؛ جزئیات شامل body. Answer: `id,author_display_name,author_kind,is_official,body,moderation_status,attachments,vote_count,viewer_has_voted,viewer_is_author,created_at,updated_at`. Attachment: `id,file_name,mime_type,size,download_url`. رأی شخص به پاسخ خودش `403 self_vote` است.
 
-## اعلان (`notifications.api.js`)، گزارش (`reporting.api.js`)، Audit (`audit.api.js`)
+## اعلان (`notifications.api.js`)
 
 | Method | Endpoint | Function | مصرف‌کننده | Query / Body | پاسخ | دسترسی | خطاها / هدف |
 |---|---|---|---|---|---|---|---|
 | GET | `/notifications/` | `getNotifications` | `NotificationsPage` | `unread`, pagination | P<Notification> | A + دریافت‌کننده | 400,401؛ فهرست |
 | GET | `/notifications/unread-count/` | `getUnreadNotificationCount` | `WorkspaceLayout` | — | `{unread_count}` | A | 401؛ شمارنده |
 | POST | `/notifications/tickets/{id}/opened/` | `acknowledgeTicketOpen` | `TicketDetailPage` | شناسهٔ تیکت | 204 | A + مشاهدهٔ تیکت | 401,404؛ خواندن اعلان‌های همان تیکت |
-| GET | `/admin/analytics/overview/` | `getAnalyticsOverview` | `AnalyticsDashboard` | `date_from,date_to` | `{period,total,status,priority,systems,sections,teams,supporters,trends,feedback}` | M | 400,401,403؛ گزارش |
-| GET | `/admin/analytics/reviews/` | `getAnalyticsReviews` | `AnalyticsDashboard` | `date_from,date_to`, pagination | P<Review> | M | 400,401,403؛ نقدها |
-| GET | `/admin/audit/` | `getAuditEvents` | `AuditPage` | pagination | P<Audit> | M | 400,401,403؛ وقایع |
 | GET | `/health/` | — | Compose healthcheck | — | `{status:"ok"}` | Public | 503 `unavailable`؛ سلامت DB |
 | GET | `/schema/` | — | Swagger / توسعه | `format,lang` مطابق schema view | OpenAPI | DEBUG یا M | 403؛ قرارداد |
 | GET | `/docs/` | — | مرورگر / توسعه | — | HTML Swagger | DEBUG یا M | 403؛ مستندات |
 
 Notification: `id,kind,title,body,link,created_at,read_at`. Review: `id,ticket_number,rating,comment,tags,cycle,created_at`. Audit: `id,actor,action,entity_type,entity_id,description,metadata,ip_address,created_at`.
 
-مسیرهای غیرREST: `/admin/`، `/_private-admin-entry/` و `/internal/admin-page-access/` متعلق به Django Admin و کنترل دسترسی proxy هستند؛ مسیر ورود خصوصی از تنظیمات سرور تعیین می‌شود و در bundle قابل حدس‌زدن تعریف نشده است.
+فرم خصوصی ورود و پنل مدیریت در `/admin/` را جنگو ارائه می‌کند.

@@ -23,14 +23,18 @@ export function subscribeSession(listener) {
   return () => listeners.delete(listener)
 }
 
-function clearSession() {
+function clearSession(status = 'guest') {
   generation += 1
   access = undefined
   csrf = undefined
-  publish('guest')
+  publish(status)
 }
 
 function acceptSession(data) {
+  if (data.user.role === 'ADMIN') {
+    clearSession('admin')
+    return null
+  }
   access = data.access
   if (data.csrf_token) csrf = data.csrf_token
   publish('authenticated', data.user)
@@ -130,10 +134,6 @@ export function changePassword(credentials) {
       clearSession()
     }),
   )
-}
-
-export function checkAdminAccess(signal) {
-  return withAccess((token) => apiRequest('auth/admin-access/', { access: token, signal }))
 }
 
 export function sessionRequest(path, options) {

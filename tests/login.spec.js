@@ -5,7 +5,9 @@ const demoPassword = process.env.TICKETING_DEMO_PASSWORD
 const adminPassword = process.env.TICKETING_E2E_ADMIN_PASSWORD
 const adminEntry = process.env.TICKETING_E2E_ADMIN_ENTRY
 
-test('mobile sign-in shows exactly two public roles with their own credential fields', async ({ page }) => {
+test('mobile sign-in shows exactly two public roles with their own credential fields', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/login')
   const roles = [
@@ -16,21 +18,36 @@ test('mobile sign-in shows exactly two public roles with their own credential fi
   await expect(page.getByText('مدیر سامانه')).toHaveCount(0)
   for (const role of roles) {
     await page.getByRole('radio', { name: role.name, exact: true }).press('Space')
-    await expect(page.getByRole('textbox', { name: role.label })).toHaveAttribute('name', role.field)
+    await expect(page.getByRole('textbox', { name: role.label })).toHaveAttribute(
+      'name',
+      role.field,
+    )
     await expect(page.locator('input[autocomplete="username"]')).toHaveCount(1)
     await expect(page.getByLabel('رمز عبور', { exact: true })).toHaveAttribute('type', 'password')
   }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  )
 })
 
-async function expectAdminDenied(page, authenticated) {
+test('an existing administrator session leaves the React workspace', async ({ page }) => {
+  await page.route('**/api/v1/auth/csrf/', (route) =>
+    route.fulfill({ json: { csrf_token: 'test' } }),
+  )
+  await page.route('**/api/v1/auth/refresh/', (route) =>
+    route.fulfill({ json: { user: { role: 'ADMIN' } } }),
+  )
+  await page.route('**/admin/', (route) =>
+    route.fulfill({ contentType: 'text/html', body: 'مدیریت' }),
+  )
+  await page.goto('/app')
+  await expect(page).toHaveURL(/\/admin\/$/)
+  await expect(page.getByText('پنل مدیر')).toHaveCount(0)
+})
+
+async function expectAdminDenied(page) {
   const response = await page.goto('/app/admin/analytics')
-  if (response.status() === 403 || authenticated) {
-    await expect(page.getByText('حساب شما به این بخش دسترسی ندارد.')).toBeVisible()
-  } else {
-    await expect(page).toHaveURL(/\/login$/)
-  }
-  await expect(page.getByRole('heading', { name: 'داشبورد مدیریت' })).toHaveCount(0)
+  expect(response.status()).toBe(404)
 }
 
 test.describe('university sign-in against the backend', () => {
@@ -38,16 +55,23 @@ test.describe('university sign-in against the backend', () => {
 
   test('student signs in with Persian digits and the real session cookie', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('navigation', { name: 'ناوبری اصلی' }).getByRole('link', { name: 'ثبت تیکت' }).click()
+    await page
+      .getByRole('navigation', { name: 'ناوبری اصلی' })
+      .getByRole('link', { name: 'ثبت تیکت' })
+      .click()
     await expect(page).toHaveURL(/\/login$/)
     await expect(page.getByRole('radio', { name: 'دانشجو', exact: true })).toBeChecked()
     await page.getByRole('textbox', { name: 'شماره دانشجویی' }).fill('۰۰۰۰۰۰۰۰۰۱')
     await page.getByLabel('رمز عبور', { exact: true }).fill(demoPassword)
     await page.getByRole('button', { name: 'ورود به حساب' }).click()
     await expect(page.getByRole('heading', { name: 'ثبت تیکت جدید' })).toBeVisible()
-    const refresh = (await page.context().cookies()).find(({ name }) => name === 'ticketing_refresh')
+    const refresh = (await page.context().cookies()).find(
+      ({ name }) => name === 'ticketing_refresh',
+    )
     expect(refresh).toMatchObject({ httpOnly: true, sameSite: 'Lax', path: '/api/v1/auth/' })
-    await expect(page.getByRole('navigation', { name: 'پنل کاربری' }).getByText('داشبورد مدیریت')).toHaveCount(0)
+    await expect(
+      page.getByRole('navigation', { name: 'پنل کاربری' }).getByText('داشبورد مدیریت'),
+    ).toHaveCount(0)
     const workspaceTicketLink = page.getByRole('banner').getByRole('link', { name: 'ثبت تیکت' })
     await expect(workspaceTicketLink).toHaveAttribute('href', '/app/tickets/new')
     await workspaceTicketLink.click()
@@ -55,12 +79,16 @@ test.describe('university sign-in against the backend', () => {
 
     await page.setViewportSize({ width: 320, height: 800 })
     await page.goto('/')
-    const publicTicketLink = page.getByRole('navigation', { name: 'ناوبری اصلی' }).getByRole('link', { name: 'ثبت تیکت' })
+    const publicTicketLink = page
+      .getByRole('navigation', { name: 'ناوبری اصلی' })
+      .getByRole('link', { name: 'ثبت تیکت' })
     await expect(publicTicketLink).toBeVisible()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true)
     await publicTicketLink.click()
     await expect(page.getByRole('heading', { name: 'ثبت تیکت جدید' })).toBeVisible()
-    await expectAdminDenied(page, true)
+    await expectAdminDenied(page)
   })
 
   test('supporter signs in with a roster code and can refresh and log out', async ({ page }) => {
@@ -71,14 +99,20 @@ test.describe('university sign-in against the backend', () => {
     await page.getByRole('button', { name: 'ورود به حساب' }).click()
     await expect(page.getByRole('heading', { name: 'پنل پشتیبان' })).toBeVisible()
     await expect(page.getByRole('main').getByText('سینا کریمی')).toBeVisible()
-    const oldRefresh = (await page.context().cookies()).find(({ name }) => name === 'ticketing_refresh').value
+    const oldRefresh = (await page.context().cookies()).find(
+      ({ name }) => name === 'ticketing_refresh',
+    ).value
     await page.reload()
     await expect(page.getByRole('heading', { name: 'پنل پشتیبان' })).toBeVisible()
-    const newRefresh = (await page.context().cookies()).find(({ name }) => name === 'ticketing_refresh').value
+    const newRefresh = (await page.context().cookies()).find(
+      ({ name }) => name === 'ticketing_refresh',
+    ).value
     expect(newRefresh).not.toEqual(oldRefresh)
     await page.goto('/')
     await expect(page.getByRole('link', { name: 'پنل کاربری' })).toBeVisible()
-    await expect(page.getByRole('navigation', { name: 'ناوبری اصلی' }).getByRole('link', { name: 'ثبت تیکت' })).toHaveCount(0)
+    await expect(
+      page.getByRole('navigation', { name: 'ناوبری اصلی' }).getByRole('link', { name: 'ثبت تیکت' }),
+    ).toHaveCount(0)
     await page.getByRole('link', { name: 'پنل کاربری' }).click()
     await expect(page.getByRole('banner').getByRole('link', { name: 'ثبت تیکت' })).toHaveCount(0)
     await page.getByRole('button', { name: 'خروج', exact: true }).click()
@@ -95,17 +129,21 @@ test.describe('university sign-in against the backend', () => {
     await expect(page.getByText('شماره دانشجویی باید دقیقاً ۱۰ رقم باشد.')).toBeVisible()
     await page.getByRole('textbox', { name: 'شماره دانشجویی' }).fill('۰۰۰۰۰۰۰۰۰۱')
     await page.getByRole('button', { name: 'ورود به حساب' }).click()
-    await expect(page.locator('form').getByRole('alert')).toContainText('شناسه یا رمز عبور درست نیست')
+    await expect(page.locator('form').getByRole('alert')).toContainText(
+      'شناسه یا رمز عبور درست نیست',
+    )
     await expect(page).toHaveURL(/\/login$/)
   })
 
   test('guest cannot open the protected administrator destination', async ({ page }) => {
-    await expectAdminDenied(page, false)
+    await expectAdminDenied(page)
   })
 
-  test('administrator signs in through the private entry and logs out of both consoles', async ({ page }) => {
+  test('administrator signs in through the private entry and uses only Django admin', async ({
+    page,
+  }) => {
     test.skip(!adminPassword || !adminEntry, 'Configure the private integration inputs.')
-    await expectAdminDenied(page, false)
+    await expectAdminDenied(page)
     try {
       const response = await page.goto(adminEntry)
       expect(response.status()).toBe(200)
@@ -120,27 +158,22 @@ test.describe('university sign-in against the backend', () => {
       await page.getByRole('button', { name: 'پنهان', exact: true }).click()
       await expect(password).toHaveAttribute('type', 'password')
       await page.getByRole('button', { name: 'ورود به پنل مدیریت' }).click()
-      await expect(page).toHaveURL(/\/app\/admin\/analytics$/)
+      await expect(page).toHaveURL(/\/admin\/$/)
     } catch {
       await page.close()
       throw new Error('Private administrator entry did not complete successfully.')
     }
-    await expect(page.getByRole('heading', { name: 'داشبورد مدیریت' })).toBeVisible()
-    await expect(page.getByRole('banner').getByRole('link', { name: 'ثبت تیکت' })).toHaveCount(0)
-    await expect(page.getByRole('heading', { name: 'توزیع وضعیت تیکت‌ها' })).toBeVisible()
-    await page.getByRole('button', { name: 'هفت روز اخیر' }).click()
-    await expect(page.getByRole('button', { name: 'هفت روز اخیر' })).toHaveAttribute('aria-pressed', 'true')
-    await expect(page.getByRole('heading', { name: 'بازخورد دانشجویان' })).toBeVisible()
-    for (const width of [390, 768, 1440]) {
-      await page.setViewportSize({ width, height: 900 })
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-    }
-    const native = await page.request.get('/admin/')
-    expect(native.status()).toBe(200)
-    await page.getByRole('button', { name: 'خروج', exact: true }).click()
-    await expect(page).toHaveURL(/\/login$/)
+    await expect(page.locator('link[rel="icon"]').first()).toHaveAttribute(
+      'href',
+      /university-mark/,
+    )
+    await page.goto('/app')
+    await expect(page).toHaveURL(/\/admin\/$/)
+    await expect(page.getByText('افزودن پاسخ آماده', { exact: true }).first()).toBeVisible()
+    const csrf = await page.locator('input[name="csrfmiddlewaretoken"]').first().inputValue()
+    await page.request.post('/admin/logout/', { form: { csrfmiddlewaretoken: csrf } })
     expect((await page.request.get('/admin/')).status()).toBe(404)
-    await expectAdminDenied(page, false)
+    await expectAdminDenied(page)
   })
 
   test('supporter receives the supporter workspace', async ({ page }) => {
@@ -150,7 +183,7 @@ test.describe('university sign-in against the backend', () => {
     await page.getByLabel('رمز عبور', { exact: true }).fill(demoPassword)
     await page.getByRole('button', { name: 'ورود به حساب' }).click()
     await expect(page.getByRole('heading', { name: 'پنل پشتیبان' })).toBeVisible()
-    await expectAdminDenied(page, true)
+    await expectAdminDenied(page)
   })
 
   test('supporter can change password and must sign in again', async ({ page }) => {
@@ -169,7 +202,9 @@ test.describe('university sign-in against the backend', () => {
     await page.getByLabel('رمز فعلی', { exact: true }).fill(demoPassword)
     await page.getByLabel('رمز جدید', { exact: true }).fill(newPassword)
     await page.getByLabel('تکرار رمز جدید', { exact: true }).fill(newPassword)
-    const saved = page.waitForResponse((response) => response.url().endsWith('/auth/password/change/'))
+    const saved = page.waitForResponse((response) =>
+      response.url().endsWith('/auth/password/change/'),
+    )
     await page.getByRole('button', { name: 'ذخیرهٔ رمز جدید' }).click()
     expect((await saved).status()).toBe(204)
 

@@ -5,7 +5,7 @@ import { startSession } from './api/auth.api.js'
 
 import Button from './components/ui/Button.jsx'
 import StatusMessage from './components/ui/StatusMessage.jsx'
-import { RequireAdministrator, RequireSession } from './features/auth/RouteGuards.jsx'
+import { RequireSession } from './features/auth/RouteGuards.jsx'
 import PublicLayout from './layouts/PublicLayout.jsx'
 import WorkspaceLayout from './layouts/WorkspaceLayout.jsx'
 import FaqArchivePage from './pages/public/FaqArchivePage.jsx'
@@ -30,8 +30,6 @@ function lazyPage(load) {
   return lazy(() => load().catch(() => ({ default: PageLoadError })))
 }
 
-const AdminPage = lazyPage(() => import('./pages/admin/AdminPage.jsx'))
-const AuditPage = lazyPage(() => import('./pages/admin/AuditPage.jsx'))
 const PasswordPage = lazyPage(() => import('./pages/auth/PasswordPage.jsx'))
 const NotificationsPage = lazyPage(() => import('./pages/workspace/NotificationsPage.jsx'))
 const SavedRepliesPage = lazyPage(() => import('./pages/tickets/SavedRepliesPage.jsx'))
@@ -116,16 +114,6 @@ export default function App() {
               path="tickets/:ticketId"
               element={<TicketDetailPage />}
             />
-            <Route element={<RequireAdministrator />}>
-              <Route
-                path="admin/analytics"
-                element={<AdminPage />}
-              />
-              <Route
-                path="admin/audit"
-                element={<AuditPage />}
-              />
-            </Route>
           </Route>
         </Route>
       </Routes>

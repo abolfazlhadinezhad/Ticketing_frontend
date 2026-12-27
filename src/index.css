@@ -211,12 +211,6 @@ li:nth-child(3) > .summary-item { border-block-start-color: var(--color-summary-
 }
 .message-role { @apply ms-1 inline-block rounded-lg bg-parchment px-2 py-0.5 text-xs font-bold text-campus-deep; }
 .message-bubble:not([data-author=OWNER]) .message-role { @apply bg-copper; }
-.admin-intro { @apply overflow-hidden border border-line bg-campus-deep; }
-.admin-intro h1 { @apply p-6 text-surface; }
-.admin-intro > div > a { @apply border border-white/25 text-sm hover:bg-white/15; }
-.admin-intro > div > a:first-child { @apply bg-copper text-ink; }
-.admin-metrics > div:first-child { @apply border-campus bg-campus; }
-.admin-metrics > div:first-child :is(dt,dd) { @apply text-surface; }
 .faq-preview { @apply relative transition-colors hover:border-campus; border-start-end-radius: 2.5rem; }
 .faq-category { @apply flex items-center gap-2 font-bold text-campus; }
 .faq-category::before {
@@ -258,7 +252,7 @@ li:nth-child(3) > .summary-item { border-block-start-color: var(--color-summary-
 }
 
 .workspace-main h1, .workspace-main .summary-item span:last-child,
-.admin-metrics dd, .university-background h1 {
+.university-background h1 {
   font-weight: 900;
 }
 .workspace-main h2, .workspace-profile bdi, .workspace-link[aria-current],

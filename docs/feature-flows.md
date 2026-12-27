@@ -22,8 +22,6 @@
 | File upload/download | `TicketNewForm`, `TicketConversation`, `TicketFiles`, `AnswerForm`, `AttachmentUploader`, `AttachmentPreview` | `getTicketUploadOptions`, `getFaqUploadOptions`, `attachmentBody`, `uploadRequest`, `downloadTicketAttachment` | فایل و محدودیت‌ها، multipart با attachments تکراری؛ پیام/پاسخ یا stream | progress از XHR، اعتبارسنجی اولیه و کنترل نوع/محتوا سمت سرور. فایل تیکت با Bearer و Blob؛ فایل FAQ منتشرشده با URL سرور. خطا و state فایل حفظ می‌شوند. |
 | Notifications؛ فیلتر و خواندن | `NotificationsPage`, `TicketDetailPage`, `WorkspaceLayout` | `getNotifications`, `acknowledgeTicketOpen`, `getUnreadNotificationCount` | unread,page یا id؛ فهرست/اعلان/شمارنده | `revision` و event `ticket-notifications-read` شمارنده را تازه می‌کنند. polling هر ۳۰ ثانیه و cleanup در خروج. |
 | Saved replies؛ مدیریت و درج | `SavedRepliesPage`, `ReplyPicker` | `getSavedReplies`, `createSavedReply`, `updateSavedReply`, `deleteSavedReply` | q,category,ticket_id، title/category/body؛ فهرست یا Reply یا 204 | فیلتر، تأیید حذف، feedback و revision؛ درج پاسخ در متن قبل از ارسال مستقل است. |
-| Admin analytics؛ ورود خصوصی مدیر/تغییر بازه | `AdminPage`, `RequireAdministrator`, `AnalyticsDashboard` | `checkAdminAccess`, `getAnalyticsOverview`, `getAnalyticsReviews` | cookie مدیر، Bearer، date_from/date_to/page؛ خلاصه و نقد | native entry در Django، بررسی proxy و guard؛ کارت‌ها و نمودارها، فیلتر بازه، retry؛ دسترسی غیرمدیر رد می‌شود. |
-| Admin audit؛ گزارش عملیات | `AuditPage` | `getAuditEvents` | page؛ فهرست رخداد | جدول/page و retry؛ فقط مدیر دارای مجوز. |
 | تغییر رمز | `PasswordPage` | `changePassword` | current_password,new_password + CSRF/Bearer؛ 204 | اعتبارسنجی/خطا در فرم؛ نشست پاک و ورود دوباره. |
 
 ## ترتیب وابستگی مهم

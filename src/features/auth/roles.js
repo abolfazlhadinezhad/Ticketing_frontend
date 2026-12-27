@@ -15,17 +15,6 @@ export const publicLoginRoles = [
   },
 ]
 
-export const roleOptions = [
-  ...publicLoginRoles,
-  {
-    value: 'ADMIN',
-    label: 'مدیر سامانه',
-    field: 'username',
-    identifier: 'نام کاربری',
-    hint: 'نام کاربری حساب مدیریت را وارد کنید.',
-  },
-]
-
 export function normalizeIdentifier(value) {
   const digits = '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'
   return value

@@ -19,7 +19,6 @@ const ticketScopes = {
     individual: 'اختصاص‌یافته به من',
     mine: 'تیکت‌های ثبت‌شدهٔ من',
   },
-  ADMIN: { all: 'همهٔ تیکت‌ها' },
   STUDENT: { mine: 'تیکت‌های من' },
 }
 

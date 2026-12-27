@@ -41,9 +41,7 @@ function TicketDetail({ id }) {
   const defaultList =
     user.role === 'SUPPORTER' && ticket?.created_by_me ? '/app/tickets?scope=mine' : '/app/tickets'
   const returnTo = state?.listSearch ? '/app/tickets' + state.listSearch : defaultList
-  const canUseSavedReplies =
-    (user.role === 'ADMIN' && user.capabilities.can_view_admin_dashboard) ||
-    (user.role === 'SUPPORTER' && ticket && !ticket.created_by_me)
+  const canUseSavedReplies = user.role === 'SUPPORTER' && ticket && !ticket.created_by_me
   return (
     <div className="space-y-5">
       <Link
@@ -111,8 +109,7 @@ function TicketDetail({ id }) {
                 ticket={ticket}
                 onChange={update}
               />
-              {((ticket.status === 'CLOSED' && ticket.created_by_me && user.role === 'STUDENT') ||
-                user.role === 'ADMIN') && (
+              {ticket.status === 'CLOSED' && ticket.created_by_me && user.role === 'STUDENT' && (
                 <TicketFeedbackPanel
                   ticket={ticket}
                   revision={revision}
