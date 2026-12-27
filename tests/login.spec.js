@@ -172,6 +172,7 @@ test.describe('university sign-in against the backend', () => {
     await page.goto('/app')
     await expect(page).toHaveURL(/\/login$/)
     await page.goto('/admin/')
+    await page.getByRole('link', { name: 'گزارش پشتیبانی' }).click()
     await expect(page.getByRole('heading', { name: 'گزارش پشتیبانی' })).toBeVisible()
     const csrf = await page.locator('input[name="csrfmiddlewaretoken"]').first().inputValue()
     await page.request.post('/admin/logout/', { form: { csrfmiddlewaretoken: csrf } })
