@@ -37,5 +37,7 @@ export function RequireSession() {
         state={{ from: pathname + search }}
       />
     )
-  return <Outlet />
+  // Outlet renders the child route that matches the current URL.
+  if (status === 'authenticated') return <Outlet />
+  return null
 }
