@@ -14,6 +14,11 @@ export default function ReplyPicker({ ticketId, select }) {
     getSavedReplies,
     new URLSearchParams({ ticket_id: ticketId, page, ...filters }).toString(),
   )
+  function changeFilter(name, value) {
+    setFilters({ ...filters, [name]: value })
+    setPage(1)
+  }
+
   return (
     <aside className="space-y-2 rounded-lg border border-line p-3">
       <div className="grid gap-2 sm:grid-cols-2">
@@ -22,10 +27,7 @@ export default function ReplyPicker({ ticketId, select }) {
           <input
             className={fieldClass}
             value={filters.q}
-            onChange={(event) => {
-              setFilters({ ...filters, q: event.target.value })
-              setPage(1)
-            }}
+            onChange={(event) => changeFilter('q', event.target.value)}
           />
         </label>
         <label className="text-sm">
@@ -33,10 +35,7 @@ export default function ReplyPicker({ ticketId, select }) {
           <input
             className={fieldClass}
             value={filters.category}
-            onChange={(event) => {
-              setFilters({ ...filters, category: event.target.value })
-              setPage(1)
-            }}
+            onChange={(event) => changeFilter('category', event.target.value)}
           />
         </label>
       </div>

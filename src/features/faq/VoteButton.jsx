@@ -9,15 +9,19 @@ function formatCount(count) {
   return count.toLocaleString('fa-IR') + ' رأی مثبت'
 }
 
-export default function VoteButton({ answer, signedIn, onVoted }) {
+export default function VoteButton({ answer, signedIn, checkingSession, onVoted }) {
   const [pending, setPending] = useState(false)
   const [update, setUpdate] = useState(null)
   const [error, setError] = useState('')
   const current = update?.source === answer ? update.result : answer
   const voted = current.viewer_has_voted
 
+  // هنگام بازیابی نشست، رأی کاربر نباید به نام مهمان ثبت شود.
+  const disabled = pending || checkingSession
+  const label = voted ? 'پس‌گرفتن رأی' : 'رأی مثبت'
+
   async function vote() {
-    if (pending) return
+    if (disabled) return
     setPending(true)
     setError('')
     try {
@@ -39,11 +43,11 @@ export default function VoteButton({ answer, signedIn, onVoted }) {
             type="button"
             aria-pressed={voted}
             aria-label="رأی مثبت"
-            disabled={pending}
+            disabled={disabled}
             onClick={vote}
             className="min-h-11 rounded-xl border border-campus/35 px-3 font-bold text-campus hover:bg-paper aria-pressed:bg-campus aria-pressed:text-surface disabled:opacity-60"
           >
-            {pending ? 'در حال ثبت رأی…' : voted ? 'پس‌گرفتن رأی' : 'رأی مثبت'}
+            {pending ? 'در حال ثبت رأی…' : label}
           </button>
         )}
         <span aria-live="polite">{formatCount(current.vote_count)}</span>

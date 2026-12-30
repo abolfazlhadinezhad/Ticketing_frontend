@@ -8,7 +8,6 @@ import StatusMessage from '../../components/ui/StatusMessage.jsx'
 import { useSession } from '../../features/auth/use-session.js'
 import {
   initialRoute,
-  routeLabels,
   routePayload,
   updateRoute,
   useRouteOptions,
@@ -16,6 +15,7 @@ import {
 import { priorities, ticketError } from '../../features/tickets/ticket-utils.js'
 import { cardClass, fieldClass } from '../../components/ui/styles.js'
 import RouteFields from '../../features/tickets/RouteFields.jsx'
+import TicketReview from '../../features/tickets/TicketReview.jsx'
 import TicketFiles from '../../features/tickets/TicketFiles.jsx'
 
 export default function TicketNewPage() {
@@ -40,6 +40,10 @@ function TicketNewForm() {
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState(null)
   const options = useRouteOptions(route)
+  const assignees = options.assignee_id.data
+  const destinationReady = Boolean(options.subsection_id.data && assignees)
+  const waitingForTeam = Boolean(route.section_id) && (!destinationReady || !assignees.length)
+
   function changeField(name, value) {
     setRoute(updateRoute(route, name, value))
     setError('')
@@ -47,14 +51,13 @@ function TicketNewForm() {
 
   function validateForm() {
     if (!route.system_id || !route.section_id) return 'سامانه و بخش را انتخاب کنید.'
-    if (!options.subsection_id.data || !options.assignee_id.data)
-      return 'ابتدا دریافت اطلاعات مقصد باید کامل شود.'
-    if (!options.assignee_id.data.length) return 'تیم فعالی برای این مسیر وجود ندارد.'
+    if (!destinationReady) return 'ابتدا دریافت اطلاعات مقصد باید کامل شود.'
+    if (!assignees.length) return 'تیم فعالی برای این مسیر وجود ندارد.'
     if (!message.subject.trim() || !message.body.trim()) return 'عنوان و شرح درخواست را وارد کنید.'
     return ''
   }
 
-  async function advance(event) {
+  function advance(event) {
     event.preventDefault()
     if (busy) return
 
@@ -67,7 +70,16 @@ function TicketNewForm() {
       event.currentTarget.scrollIntoView({ block: 'start' })
       return
     }
-    // Only the final review step submits data to the backend.
+    submitTicket()
+  }
+
+  function editTicket(event) {
+    event.currentTarget.form.scrollIntoView({ block: 'start' })
+    setError('')
+    setReview(false)
+  }
+
+  async function submitTicket() {
     setBusy(true)
     setProgress(null)
     try {
@@ -111,7 +123,7 @@ function TicketNewForm() {
                     : 'با انتخاب سامانه، بخش‌های مرتبط نمایش داده می‌شوند.'}
                 </p>
               )}
-              {options.assignee_id.data?.length === 0 && (
+              {assignees?.length === 0 && (
                 <StatusMessage error>برای این مقصد تیم فعالی وجود ندارد.</StatusMessage>
               )}
             </section>
@@ -164,33 +176,12 @@ function TicketNewForm() {
           </div>
         )}
         {review && (
-          <section className={cardClass + ' space-y-4'}>
-            <h2 className="text-xl font-bold">بازبینی تیکت</h2>
-            <dl className="grid gap-3 rounded-xl bg-paper p-4 sm:grid-cols-2">
-              {Object.entries(route)
-                .filter(([, value]) => value)
-                .map(([key, value]) => {
-                  const item = options[key].data?.find(({ id }) => id === value)
-                  return (
-                    <div key={key}>
-                      <dt className="text-xs text-muted">{routeLabels[key]}</dt>
-                      <dd className="font-bold">{item?.name || item?.display_name}</dd>
-                    </div>
-                  )
-                })}
-              <div>
-                <dt className="text-xs text-muted">اولویت</dt>
-                <dd>{priorities[message.priority]}</dd>
-              </div>
-            </dl>
-            <h3 className="font-bold wrap-anywhere">{message.subject}</h3>
-            <p className="leading-8 whitespace-pre-wrap wrap-anywhere">{message.body}</p>
-            {files.length > 0 && (
-              <p className="text-sm text-muted wrap-anywhere">
-                {files.map((file) => file.name).join('، ')}
-              </p>
-            )}
-          </section>
+          <TicketReview
+            route={route}
+            options={options}
+            message={message}
+            files={files}
+          />
         )}
         {error && <StatusMessage error>{error}</StatusMessage>}
         {busy && files.length > 0 && (
@@ -205,10 +196,7 @@ function TicketNewForm() {
           <Button
             type="submit"
             busy={busy}
-            disabled={
-              Boolean(route.section_id) &&
-              (!options.subsection_id.data || !options.assignee_id.data?.length)
-            }
+            disabled={waitingForTeam}
           >
             {review ? 'ثبت نهایی تیکت' : 'بازبینی تیکت'}
           </Button>
@@ -217,11 +205,7 @@ function TicketNewForm() {
               type="button"
               disabled={busy}
               className="min-h-11 px-3 font-bold text-campus"
-              onClick={(event) => {
-                event.currentTarget.form.scrollIntoView({ block: 'start' })
-                setError('')
-                setReview(false)
-              }}
+              onClick={editTicket}
             >
               ویرایش تیکت
             </button>

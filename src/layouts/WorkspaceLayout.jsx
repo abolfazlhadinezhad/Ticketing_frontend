@@ -39,20 +39,15 @@ function NavIcon({ name }) {
   )
 }
 
-export default function WorkspaceLayout() {
-  const { user } = useSession()
-  const navigate = useNavigate()
-  const [logoutBusy, setLogoutBusy] = useState(false)
-  const [logoutError, setLogoutError] = useState('')
-  const [notificationRevision, setNotificationRevision] = useState(0)
+function UnreadCount() {
+  const [revision, setRevision] = useState(0)
   const notification = useApiQuery(getUnreadNotificationCount, null, {
-    enabled: Boolean(user),
-    revision: notificationRevision,
+    revision,
   })
-  // Poll the unread count and refresh immediately after a read action.
+  // بعد از باز شدن تیکت، لازم نیست برای به‌روزرسانی شمارنده ۳۰ ثانیه صبر کنیم.
   useEffect(() => {
     function refresh() {
-      setNotificationRevision((revision) => revision + 1)
+      setRevision((revision) => revision + 1)
     }
     const timer = setInterval(refresh, 30000)
     window.addEventListener('ticket-notifications-read', refresh)
@@ -61,6 +56,21 @@ export default function WorkspaceLayout() {
       window.removeEventListener('ticket-notifications-read', refresh)
     }
   }, [])
+
+  const count = notification.data?.unread_count
+  if (!count) return null
+  return (
+    <span className="ms-auto rounded-full bg-copper px-2 py-0.5 text-xs text-ink">
+      {count.toLocaleString('fa-IR')}
+    </span>
+  )
+}
+
+export default function WorkspaceLayout() {
+  const { user } = useSession()
+  const navigate = useNavigate()
+  const [logoutBusy, setLogoutBusy] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
 
   async function logout() {
     setLogoutBusy(true)
@@ -138,12 +148,7 @@ export default function WorkspaceLayout() {
             className="workspace-link"
           >
             <NavIcon name="bell" />
-            اعلان‌ها{' '}
-            {notification.data?.unread_count > 0 && (
-              <span className="ms-auto rounded-full bg-copper px-2 py-0.5 text-xs text-ink">
-                {notification.data.unread_count.toLocaleString('fa-IR')}
-              </span>
-            )}
+            اعلان‌ها <UnreadCount />
           </NavLink>
           {user.role === 'SUPPORTER' && (
             <NavLink

@@ -152,3 +152,40 @@ test('moderates a student reply, uploads an official attachment, and toggles a r
     await guestContext.close()
   }
 })
+
+test('answers stay readable but voting waits for session recovery', async ({ page }) => {
+  let resume
+  const paused = new Promise((resolve) => {
+    resume = resolve
+  })
+  await page.route('**/api/v1/auth/refresh/', async (route) => {
+    await paused
+    await route.fulfill({ status: 401, json: { code: 'invalid_refresh' } })
+  })
+  await page.route('**/api/v1/faq/posts/*/answers/?page=1', (route) =>
+    route.fulfill({
+      json: {
+        count: 1,
+        results: [
+          {
+            id: 'answer',
+            body: 'پاسخ آزمایشی',
+            created_at: '2026-01-01',
+            vote_count: 0,
+            viewer_has_voted: false,
+          },
+        ],
+      },
+    }),
+  )
+
+  const vote = page.getByRole('button', { name: 'رأی مثبت' })
+  try {
+    await page.goto(faqPath)
+    await expect(page.getByText('پاسخ آزمایشی', { exact: true })).toBeVisible()
+    await expect(vote).toBeDisabled()
+  } finally {
+    resume()
+  }
+  await expect(vote).toBeEnabled()
+})

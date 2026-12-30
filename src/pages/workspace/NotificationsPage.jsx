@@ -28,44 +28,18 @@ export default function NotificationsPage() {
         />
         فقط خوانده‌نشده‌ها
       </label>
-      {!list.data ? (
-        <QueryFeedback query={list} />
-      ) : list.data.results.length ? (
+      {!list.data && <QueryFeedback query={list} />}
+      {list.data?.results.length === 0 && (
+        <p className={cardClass + ' text-muted'}>اعلانی برای نمایش وجود ندارد.</p>
+      )}
+      {list.data?.results.length > 0 && (
         <>
           <ul className="space-y-3">
             {list.data.results.map((item) => (
-              <li
+              <Notification
                 key={item.id}
-                className={
-                  cardClass +
-                  ' flex flex-wrap items-center justify-between gap-4 ' +
-                  (item.read_at ? '' : 'border-s-4 border-s-campus bg-campus/5')
-                }
-              >
-                <div className="min-w-0 space-y-2">
-                  <Link
-                    className="block w-fit font-extrabold text-campus wrap-anywhere hover:text-campus-deep"
-                    to={item.link}
-                  >
-                    {item.title} · {item.subject}
-                  </Link>
-                  <time
-                    className="text-sm text-muted"
-                    dateTime={item.created_at}
-                  >
-                    {dateFormat.format(new Date(item.created_at))}
-                  </time>
-                </div>
-                <span
-                  className={
-                    item.read_at
-                      ? 'text-xs text-muted'
-                      : 'rounded-full bg-campus px-3 py-1 text-xs font-bold text-surface'
-                  }
-                >
-                  {item.read_at ? 'خوانده‌شده' : 'خوانده‌نشده'}
-                </span>
-              </li>
+                item={item}
+              />
             ))}
           </ul>
           <Pagination
@@ -75,9 +49,44 @@ export default function NotificationsPage() {
             label="صفحه‌بندی اعلان‌ها"
           />
         </>
-      ) : (
-        <p className={cardClass + ' text-muted'}>اعلانی برای نمایش وجود ندارد.</p>
       )}
     </section>
+  )
+}
+
+function Notification({ item }) {
+  const isRead = Boolean(item.read_at)
+  return (
+    <li
+      className={
+        cardClass +
+        ' flex flex-wrap items-center justify-between gap-4 ' +
+        (isRead ? '' : 'border-s-4 border-s-campus bg-campus/5')
+      }
+    >
+      <div className="min-w-0 space-y-2">
+        <Link
+          className="block w-fit font-extrabold text-campus wrap-anywhere hover:text-campus-deep"
+          to={item.link}
+        >
+          {item.title} · {item.subject}
+        </Link>
+        <time
+          className="text-sm text-muted"
+          dateTime={item.created_at}
+        >
+          {dateFormat.format(new Date(item.created_at))}
+        </time>
+      </div>
+      <span
+        className={
+          isRead
+            ? 'text-xs text-muted'
+            : 'rounded-full bg-campus px-3 py-1 text-xs font-bold text-surface'
+        }
+      >
+        {isRead ? 'خوانده‌شده' : 'خوانده‌نشده'}
+      </span>
+    </li>
   )
 }

@@ -10,18 +10,19 @@ import { TicketFeedback } from './TicketUi.jsx'
 const dateInputs = { date_from: 'از تاریخ', date_to: 'تا تاریخ' }
 
 function SelectFilter({ title, name, values, params }) {
+  const selected = params.get(name) || ''
+  const missingOption = selected && !Object.hasOwn(values, selected)
+
   return (
     <label className="block space-y-2 text-sm font-bold">
       <span>{title}</span>
       <select
         name={name}
-        defaultValue={params.get(name) || ''}
+        defaultValue={selected}
         className={fieldClass}
       >
         <option value="">همه</option>
-        {params.get(name) && !Object.hasOwn(values, params.get(name)) && (
-          <option value={params.get(name)}>گزینهٔ قبلی</option>
-        )}
+        {missingOption && <option value={selected}>گزینهٔ قبلی</option>}
         {Object.entries(values).map(([id, label]) => (
           <option
             key={id}
@@ -41,6 +42,12 @@ const optionLabels = {
   subsection_id: 'زیربخش',
   team_id: 'تیم پشتیبانی',
   assignee_id: 'مسئول فردی',
+}
+
+function optionNames(items) {
+  const names = {}
+  for (const item of items) names[item.id] = item.name
+  return names
 }
 
 export default function TicketFilters({ params, scope, role, onApply }) {
@@ -68,7 +75,7 @@ export default function TicketFilters({ params, scope, role, onApply }) {
     for (const [key, value] of fields) {
       if (value.trim()) next.set(key, value.trim())
     }
-    // A bookmarked filter must survive while its select is unavailable.
+    // تا وقتی گزینه‌ها نرسیده‌اند، فیلترهای موجود در آدرس را نگه می‌داریم.
     if (!options.data) {
       for (const key of Object.keys(optionLabels)) {
         if (params.has(key)) next.set(key, params.get(key))
@@ -189,7 +196,7 @@ export default function TicketFilters({ params, scope, role, onApply }) {
               title={title}
               name={key}
               params={params}
-              values={Object.fromEntries(options.data[key].map(({ id, name }) => [id, name]))}
+              values={optionNames(options.data[key])}
             />
           ))}
         {loadOptions && !options.data && <TicketFeedback query={options} />}

@@ -44,6 +44,45 @@ function Question({ post }) {
   )
 }
 
+function UnpublishedAnswers({ query, page, onPageChange }) {
+  if (query.status === 'ready' && !query.data.count) return null
+  return (
+    <section
+      aria-labelledby="own-answers"
+      className="space-y-3 rounded-2xl border border-line bg-campus/5 p-4 sm:p-6"
+    >
+      <h2
+        id="own-answers"
+        className="text-xl font-bold"
+      >
+        پاسخ‌های منتشرنشدهٔ شما
+      </h2>
+      {query.status !== 'ready' ? (
+        <FaqFeedback query={query} />
+      ) : (
+        <>
+          <ul className="space-y-3">
+            {query.data.results.map((answer) => (
+              <li key={answer.id}>
+                <AnswerCard
+                  answer={answer}
+                  privateAnswer
+                />
+              </li>
+            ))}
+          </ul>
+          <Pagination
+            data={query.data}
+            page={page}
+            onChange={onPageChange}
+            label="صفحه‌بندی پاسخ‌های شما"
+          />
+        </>
+      )}
+    </section>
+  )
+}
+
 function Detail({ slug }) {
   const { status, user } = useSession()
   const signedIn = status === 'authenticated'
@@ -60,7 +99,16 @@ function Detail({ slug }) {
     { slug, page: privatePage },
     { ...sessionQuery, enabled: canAnswer },
   )
-  const reload = () => setRevision((value) => value + 1)
+  function reload() {
+    setRevision((value) => value + 1)
+  }
+
+  function afterPosting() {
+    setPage(1)
+    setPrivatePage(1)
+    reload()
+  }
+
   const from = { from: faqPath(slug) }
   return (
     <div className="mx-auto max-w-4xl space-y-5">
@@ -107,6 +155,7 @@ function Detail({ slug }) {
                         key={user?.id}
                         answer={answer}
                         signedIn={signedIn}
+                        checkingSession={status === 'loading'}
                         onVoted={reload}
                       />
                     </AnswerCard>
@@ -125,51 +174,19 @@ function Detail({ slug }) {
               label="صفحه‌بندی پاسخ‌ها"
             />
           </section>
-          {canAnswer && (own.status !== 'ready' || own.data.count > 0) && (
-            <section
-              aria-labelledby="own-answers"
-              className="space-y-3 rounded-2xl border border-line bg-campus/5 p-4 sm:p-6"
-            >
-              <h2
-                id="own-answers"
-                className="text-xl font-bold"
-              >
-                پاسخ‌های منتشرنشدهٔ شما
-              </h2>
-              {own.status !== 'ready' ? (
-                <FaqFeedback query={own} />
-              ) : (
-                <>
-                  <ul className="space-y-3">
-                    {own.data.results.map((answer) => (
-                      <li key={answer.id}>
-                        <AnswerCard
-                          answer={answer}
-                          privateAnswer
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                  <Pagination
-                    data={own.data}
-                    page={privatePage}
-                    onChange={setPrivatePage}
-                    label="صفحه‌بندی پاسخ‌های شما"
-                  />
-                </>
-              )}
-            </section>
+          {canAnswer && (
+            <UnpublishedAnswers
+              query={own}
+              page={privatePage}
+              onPageChange={setPrivatePage}
+            />
           )}
           {canAnswer && (
             <AnswerForm
               key={user.id}
               slug={slug}
               student={student}
-              onPosted={() => {
-                setPage(1)
-                setPrivatePage(1)
-                reload()
-              }}
+              onPosted={afterPosting}
             />
           )}
           {status === 'guest' && (

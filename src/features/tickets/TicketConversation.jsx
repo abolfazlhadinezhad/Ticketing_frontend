@@ -1,66 +1,20 @@
 import { useRef, useState } from 'react'
 
 import { useApiQuery } from '../../hooks/use-api-query.js'
-import {
-  downloadTicketAttachment,
-  getTicketMessages,
-  sendTicketMessage,
-} from '../../api/tickets.api.js'
+import { getTicketMessages, sendTicketMessage } from '../../api/tickets.api.js'
 
 import Button from '../../components/ui/Button.jsx'
 import StatusMessage from '../../components/ui/StatusMessage.jsx'
 import Pagination from '../../components/common/Pagination.jsx'
 import { ticketError } from './ticket-utils.js'
 import { cardClass, fieldClass } from '../../components/ui/styles.js'
-import { dateFormat } from '../../utils/formatters.js'
+import TicketMessage from './TicketMessage.jsx'
 import TicketFiles from './TicketFiles.jsx'
 import { TicketFeedback } from './TicketUi.jsx'
 import ReplyPicker from './ReplyPicker.jsx'
 import { useMessageReads } from './use-message-reads.js'
 
-const authorLabels = { OWNER: 'ثبت‌کننده', SUPPORT: 'پشتیبان', ADMIN: 'مدیر سامانه' }
-
-function DownloadAttachment({ file }) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  async function download() {
-    setBusy(true)
-    setError('')
-    try {
-      const data = await downloadTicketAttachment(file.download_url)
-      const url = URL.createObjectURL(data)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = file.original_name
-      link.click()
-      setTimeout(() => URL.revokeObjectURL(url), 1000)
-    } catch (requestError) {
-      setError(ticketError(requestError))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return (
-    <li className="space-y-1">
-      <button
-        className="min-h-11 max-w-full rounded-lg border border-line bg-paper px-3 text-start text-sm font-bold text-campus"
-        type="button"
-        disabled={busy}
-        onClick={download}
-      >
-        {busy ? (
-          'در حال دانلود…'
-        ) : (
-          <>
-            دانلود <bdi className="wrap-anywhere">{file.original_name}</bdi>
-          </>
-        )}
-      </button>
-      {error && <StatusMessage error>{error}</StatusMessage>}
-    </li>
-  )
-}
+const messagesPerPage = 20
 
 export default function TicketConversation({
   ticketId,
@@ -81,6 +35,13 @@ export default function TicketConversation({
   const query = useApiQuery(getTicketMessages, { ticketId, page }, { revision })
   useMessageReads(ticketId, thread, query.data?.results, userId)
 
+  function insertReply(text) {
+    if (!text) return
+    const combined = body ? body + '\n\n' + text : text
+    setBody(combined.slice(0, 10000))
+    setPicker(false)
+  }
+
   async function send(event) {
     event.preventDefault()
     if (busy) return
@@ -95,7 +56,8 @@ export default function TicketConversation({
       await sendTicketMessage(ticketId, { body }, files, setProgress)
       setBody('')
       setFiles([])
-      setPage(Math.ceil(((query.data?.count || 0) + 1) / 20))
+      const total = (query.data?.count ?? 0) + 1
+      setPage(Math.ceil(total / messagesPerPage))
       onChange('پیام ارسال شد.')
       setPicker(false)
     } catch (requestError) {
@@ -125,43 +87,11 @@ export default function TicketConversation({
             className="conversation-list space-y-5"
           >
             {query.data.results.map((item) => (
-              <li
+              <TicketMessage
                 key={item.id}
-                data-message-id={item.id}
-                data-author={item.author_kind}
-                className="message-bubble space-y-2"
-              >
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <span className="text-sm font-bold">
-                    {item.author.display_name}{' '}
-                    <span className="message-role">{authorLabels[item.author_kind]}</span>
-                  </span>
-                  <time
-                    className="text-xs text-muted"
-                    dateTime={item.created_at}
-                  >
-                    {dateFormat.format(new Date(item.created_at))}
-                  </time>
-                </div>
-                <p className="leading-8 whitespace-pre-wrap wrap-anywhere">{item.body}</p>
-                {item.attachments.length > 0 && (
-                  <ul className="flex flex-wrap gap-2">
-                    {item.attachments.map((file) => (
-                      <DownloadAttachment
-                        key={file.id}
-                        file={file}
-                      />
-                    ))}
-                  </ul>
-                )}
-                {item.author.id === userId && (
-                  <p className="text-xs text-muted">
-                    {item.read_at
-                      ? 'مشاهده شد · ' + dateFormat.format(new Date(item.read_at))
-                      : 'در انتظار مشاهده'}
-                  </p>
-                )}
-              </li>
+                message={item}
+                userId={userId}
+              />
             ))}
           </ol>
           <Pagination
@@ -190,10 +120,7 @@ export default function TicketConversation({
               {picker && (
                 <ReplyPicker
                   ticketId={ticketId}
-                  select={(value) => {
-                    setBody((draft) => [draft, value].filter(Boolean).join('\n\n').slice(0, 10000))
-                    setPicker(false)
-                  }}
+                  select={insertReply}
                 />
               )}
             </div>

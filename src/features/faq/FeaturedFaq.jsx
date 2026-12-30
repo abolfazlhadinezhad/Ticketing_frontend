@@ -13,11 +13,11 @@ export default function FeaturedFaq() {
   const featuredPosts = featured.data?.results ?? []
   const needsMorePosts = featured.status === 'ready' && featuredPosts.length < previewSize
   const latest = useApiQuery(getFaqPosts, 'page_size=' + previewSize, { enabled: needsMorePosts })
-  const featuredSlugs = new Set(featuredPosts.map(({ slug }) => slug))
-  const posts = [
-    ...featuredPosts,
-    ...(latest.data?.results ?? []).filter(({ slug }) => !featuredSlugs.has(slug)),
-  ].slice(0, previewSize)
+  const posts = featuredPosts.slice(0, previewSize)
+  for (const post of latest.data?.results ?? []) {
+    if (posts.length === previewSize) break
+    if (!posts.some((item) => item.slug === post.slug)) posts.push(post)
+  }
 
   return (
     <section

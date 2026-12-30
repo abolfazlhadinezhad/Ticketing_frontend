@@ -17,6 +17,7 @@ import Pagination from '../../components/common/Pagination.jsx'
 import { ticketError } from '../../features/tickets/ticket-utils.js'
 import { cardClass, fieldClass } from '../../components/ui/styles.js'
 import { TicketFeedback } from '../../features/tickets/TicketUi.jsx'
+import SavedReplyForm from '../../features/tickets/SavedReplyForm.jsx'
 
 const empty = { title: '', category: '', body: '' }
 
@@ -33,21 +34,25 @@ function ReplyManager() {
     revision,
   })
 
-  async function save(method, item) {
+  function saveReply(id, fields) {
+    const message = 'پاسخ آماده ذخیره شد.'
+    if (id) return applyChange(() => updateSavedReply(id, fields), message)
+    return applyChange(() => createSavedReply(fields), message)
+  }
+
+  function removeReply(id) {
+    applyChange(() => deleteSavedReply(id), 'پاسخ آماده حذف شد.')
+  }
+
+  async function applyChange(request, message) {
     setBusy(true)
     setError('')
     setNotice('')
     try {
-      if (method === 'DELETE') {
-        await deleteSavedReply(item.id)
-      } else {
-        const body = { title: item.title, category: item.category, body: item.body }
-        if (method === 'PATCH') await updateSavedReply(item.id, body)
-        else await createSavedReply(body)
-      }
+      await request()
       setDraft(null)
       setPendingDelete(null)
-      setNotice(method === 'DELETE' ? 'پاسخ آماده حذف شد.' : 'پاسخ آماده ذخیره شد.')
+      setNotice(message)
       setPage(1)
       setRevision((previous) => previous + 1)
     } catch (requestError) {
@@ -71,57 +76,12 @@ function ReplyManager() {
         />
       )}
       {draft && (
-        <form
-          className={cardClass + ' space-y-3'}
-          onSubmit={(event) => {
-            event.preventDefault()
-            save(draft.id ? 'PATCH' : 'POST', draft)
-          }}
-        >
-          {Object.entries({ title: 'عنوان', category: 'دسته', body: 'متن پاسخ آماده' }).map(
-            ([key, title]) => (
-              <label
-                key={key}
-                className="block text-sm font-bold"
-              >
-                {title}
-                {key === 'body' ? (
-                  <textarea
-                    className={fieldClass}
-                    value={draft[key]}
-                    required
-                    maxLength={10000}
-                    rows={5}
-                    onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
-                  />
-                ) : (
-                  <input
-                    className={fieldClass}
-                    value={draft[key]}
-                    required={key === 'title'}
-                    maxLength={key === 'title' ? 150 : 80}
-                    onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
-                  />
-                )}
-              </label>
-            ),
-          )}
-          <div className="flex gap-2">
-            <Button
-              type="submit"
-              busy={busy}
-            >
-              ذخیرهٔ پاسخ
-            </Button>
-            <button
-              type="button"
-              className="px-3 underline"
-              onClick={() => setDraft(null)}
-            >
-              انصراف
-            </button>
-          </div>
-        </form>
+        <SavedReplyForm
+          draft={draft}
+          setDraft={setDraft}
+          busy={busy}
+          onSave={saveReply}
+        />
       )}
       <form
         className={cardClass + ' grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]'}
@@ -179,7 +139,7 @@ function ReplyManager() {
                       <>
                         <Button
                           busy={busy}
-                          onClick={() => save('DELETE', item)}
+                          onClick={() => removeReply(item.id)}
                         >
                           تأیید حذف پاسخ
                         </Button>

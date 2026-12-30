@@ -1,3 +1,4 @@
+import { findInvalidFile } from '../../utils/files.js'
 import AttachmentPreview from './AttachmentPreview.jsx'
 import FaqFeedback from './FaqFeedback.jsx'
 
@@ -14,18 +15,20 @@ export default function AttachmentUploader({ options, files, setFiles, error, se
       setError('تعداد فایل‌های انتخاب‌شده بیشتر از حد مجاز است.')
       return
     }
-    const invalid = incoming.find(
-      (file) =>
-        !limits.extensions.some((ext) => file.name.toLowerCase().endsWith(ext)) ||
-        file.size === 0 ||
-        file.size > limits.max_bytes,
-    )
+    const maxSizeByExtension = {}
+    for (const extension of limits.extensions) maxSizeByExtension[extension] = limits.max_bytes
+    const invalid = findInvalidFile(incoming, maxSizeByExtension)
     if (invalid) {
       setError('پسوند یا حجم فایل «' + invalid.name + '» مجاز نیست.')
       return
     }
     setError('')
     setFiles(selected)
+  }
+
+  function removeFile(index) {
+    setFiles((previous) => previous.filter((file, position) => position !== index))
+    setError('')
   }
 
   return (
@@ -87,14 +90,7 @@ export default function AttachmentUploader({ options, files, setFiles, error, se
             <AttachmentPreview
               item={file}
               key={[file.name, file.size, index].join(':')}
-              onRemove={
-                busy
-                  ? undefined
-                  : () => {
-                      setFiles((previous) => previous.filter((_, position) => index !== position))
-                      setError('')
-                    }
-              }
+              onRemove={busy ? undefined : () => removeFile(index)}
             />
           ))}
         </ul>

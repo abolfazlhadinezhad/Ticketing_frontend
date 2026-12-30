@@ -8,33 +8,31 @@ import { getTickets, getTicketOverview } from '../../api/tickets.api.js'
 import { useSession } from '../../features/auth/use-session.js'
 import { cardClass } from '../../components/ui/styles.js'
 
-const workspaceTitles = {
-  STUDENT: 'پنل دانشجو',
-  SUPPORTER: 'پنل پشتیبان',
-}
+const studentSummaries = [
+  { key: 'total', title: 'همهٔ تیکت‌ها', filter: '' },
+  { key: 'open', title: 'تیکت‌های باز', filter: '?closed=false' },
+  { key: 'closed', title: 'تیکت‌های بسته‌شده', filter: '?closed=true' },
+]
+
+const supporterSummaries = [
+  { key: 'new', title: 'تیکت‌های جدید', filter: '?status=OPEN' },
+  { key: 'urgent', title: 'تیکت‌های فوری', filter: '?priority=URGENT&closed=false' },
+  { key: 'waiting', title: 'منتظر پاسخ دانشجو', filter: '?status=WAITING_FOR_STUDENT' },
+]
 
 export default function WorkspacePage() {
   const { user } = useSession()
   const overview = useApiQuery(getTicketOverview)
-  const scope = { STUDENT: 'mine', SUPPORTER: 'queue' }[user.role]
-  const recent = useApiQuery(getTickets, 'scope=' + scope + '&ordering=-updated_at&page_size=5')
-  const summaries =
-    user.role === 'STUDENT'
-      ? [
-          ['total', 'همهٔ تیکت‌ها', ''],
-          ['open', 'تیکت‌های باز', '?closed=false'],
-          ['closed', 'تیکت‌های بسته‌شده', '?closed=true'],
-        ]
-      : [
-          ['new', 'تیکت‌های جدید', '?status=OPEN'],
-          ['urgent', 'تیکت‌های فوری', '?priority=URGENT&closed=false'],
-          ['waiting', 'منتظر پاسخ دانشجو', '?status=WAITING_FOR_STUDENT'],
-        ]
+  const isStudent = user.role === 'STUDENT'
+  const summaries = isStudent ? studentSummaries : supporterSummaries
+  const scope = isStudent ? 'mine' : 'queue'
+  const recent = useApiQuery(getTickets, `scope=${scope}&ordering=-updated_at&page_size=5`)
+
   return (
     <>
       <section className="workspace-hero relative isolate overflow-hidden rounded-3xl px-6 py-9 text-surface sm:px-10">
         <div className="relative z-10">
-          <h1 className="text-3xl font-bold">{workspaceTitles[user.role]}</h1>
+          <h1 className="text-3xl font-bold">{isStudent ? 'پنل دانشجو' : 'پنل پشتیبان'}</h1>
           <p className="mt-4 leading-8 text-surface/85">
             <bdi>{user.display_name}</bdi>، به سامانه خوش آمدید.
           </p>
@@ -60,7 +58,7 @@ export default function WorkspacePage() {
         <TicketFeedback query={overview} />
       ) : (
         <ul className="grid gap-3 sm:grid-cols-3">
-          {summaries.map(([key, title, filter]) => (
+          {summaries.map(({ key, title, filter }) => (
             <li key={key}>
               <Link
                 to={'/app/tickets' + filter}

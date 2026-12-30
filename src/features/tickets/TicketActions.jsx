@@ -98,10 +98,8 @@ function TransferForm({ busy, send }) {
 function AssignForm({ ticket, busy, submit }) {
   const query = useApiQuery(getTicketAssignees, ticket.id)
   if (!query.data) return <TicketFeedback query={query} />
-  const people = {
-    '': 'تخصیص گروهی',
-    ...Object.fromEntries(query.data.map(({ id, display_name }) => [id, display_name])),
-  }
+  const people = { '': 'تخصیص گروهی' }
+  for (const person of query.data) people[person.id] = person.display_name
   return (
     <SelectAction
       title="مسئول فردی"
@@ -121,20 +119,17 @@ export default function TicketActions({ ticket, onChange }) {
   const [showTransfer, setShowTransfer] = useState(false)
   const [confirmClose, setConfirmClose] = useState(false)
   const actions = ticket.allowed_actions
-  if (!actions.some((action) => !['REPLY', 'FEEDBACK'].includes(action))) return null
+  const hasActions = actions.some((action) => action !== 'REPLY' && action !== 'FEEDBACK')
+  if (!hasActions) return null
 
-  async function run(operation, body, text) {
-    if (busy || (operation === changeTicketStatus && !body.status)) return
+  async function run(request, successMessage) {
+    if (busy) return
     setBusy(true)
     setError('')
     try {
-      await operation(ticket.id, body)
-      if (operation === transferTicket)
-        navigate('/app/tickets', { state: { notice: 'تیکت به مقصد جدید منتقل شد.' } })
-      else {
-        setConfirmClose(false)
-        onChange(text)
-      }
+      await request()
+      setConfirmClose(false)
+      if (successMessage) onChange(successMessage)
     } catch (requestError) {
       setError(ticketError(requestError))
     } finally {
@@ -142,9 +137,34 @@ export default function TicketActions({ ticket, onChange }) {
     }
   }
 
-  const allowedStatuses = Object.fromEntries(
-    ticket.status_options.map((option) => [option, statuses[option]]),
-  )
+  function changeStatus(status) {
+    if (!status) return
+    run(() => changeTicketStatus(ticket.id, { status }), 'وضعیت تغییر کرد.')
+  }
+
+  function changePriority(priority) {
+    run(() => changeTicketPriority(ticket.id, { priority }), 'اولویت تغییر کرد.')
+  }
+
+  function assign(personId) {
+    const body = { assignee_id: personId || null }
+    run(() => assignTicket(ticket.id, body), 'تخصیص ذخیره شد.')
+  }
+
+  function closeTicket() {
+    run(() => changeTicketStatus(ticket.id, { status: 'CLOSED' }), 'تیکت بسته شد.')
+  }
+
+  function transfer(data) {
+    run(async () => {
+      await transferTicket(ticket.id, data)
+      navigate('/app/tickets', { state: { notice: 'تیکت به مقصد جدید منتقل شد.' } })
+    })
+  }
+
+  const allowedStatuses = { '': 'انتخاب کنید' }
+  for (const status of ticket.status_options) allowedStatuses[status] = statuses[status]
+
   return (
     <section
       className={cardClass + ' space-y-4'}
@@ -164,18 +184,18 @@ export default function TicketActions({ ticket, onChange }) {
           initial={ticket.priority}
           busy={busy}
           submit="ذخیرهٔ اولویت"
-          onSubmit={(priority) => run(changeTicketPriority, { priority }, 'اولویت تغییر کرد.')}
+          onSubmit={changePriority}
         />
       )}
       {actions.includes('CHANGE_STATUS') && ticket.status_options.length > 0 && (
         <SelectAction
           key={ticket.status}
           title="وضعیت جدید"
-          options={{ '': 'انتخاب کنید', ...allowedStatuses }}
+          options={allowedStatuses}
           initial=""
           busy={busy}
           submit="ذخیرهٔ وضعیت"
-          onSubmit={(status) => run(changeTicketStatus, { status }, 'وضعیت تغییر کرد.')}
+          onSubmit={changeStatus}
         />
       )}
       {actions.includes('ASSIGN') && (
@@ -183,9 +203,7 @@ export default function TicketActions({ ticket, onChange }) {
           key={ticket.assignee?.id}
           ticket={ticket}
           busy={busy}
-          submit={(assignee_id) =>
-            run(assignTicket, { assignee_id: assignee_id || null }, 'تخصیص ذخیره شد.')
-          }
+          submit={assign}
         />
       )}
       {actions.includes('TRANSFER') && (
@@ -202,7 +220,7 @@ export default function TicketActions({ ticket, onChange }) {
       {showTransfer && (
         <TransferForm
           busy={busy}
-          send={(data) => run(transferTicket, data)}
+          send={transfer}
         />
       )}
       {actions.includes('CLOSE') && (
@@ -214,7 +232,7 @@ export default function TicketActions({ ticket, onChange }) {
               </p>
               <Button
                 busy={busy}
-                onClick={() => run(changeTicketStatus, { status: 'CLOSED' }, 'تیکت بسته شد.')}
+                onClick={closeTicket}
               >
                 تأیید بستن تیکت
               </Button>

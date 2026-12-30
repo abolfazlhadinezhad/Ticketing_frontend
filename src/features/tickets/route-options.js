@@ -15,16 +15,21 @@ export const routeLabels = {
 }
 
 export function updateRoute(route, key, value) {
-  const keys = Object.keys(initialRoute)
-  const updatedRoute = {}
-  const changedIndex = keys.indexOf(key)
-  // Changing a parent invalidates every dependent route selection.
-  for (const [index, field] of keys.entries()) {
-    if (field === key) updatedRoute[field] = value
-    else if (index > changedIndex) updatedRoute[field] = ''
-    else updatedRoute[field] = route[field]
+  // با تغییر مقصد، انتخاب‌های وابسته به آن دیگر معتبر نیستند.
+  if (key === 'system_id') return { ...initialRoute, system_id: value }
+  if (key === 'section_id') {
+    return { ...route, section_id: value, subsection_id: '', assignee_id: '' }
   }
-  return updatedRoute
+  if (key === 'subsection_id') return { ...route, subsection_id: value, assignee_id: '' }
+  return { ...route, assignee_id: value }
+}
+
+export function routePayload(route) {
+  const data = {}
+  for (const [field, value] of Object.entries(route)) {
+    if (value) data[field] = value
+  }
+  return data
 }
 
 export function useRouteOptions(route) {
@@ -33,9 +38,8 @@ export function useRouteOptions(route) {
   const subsection = useApiQuery(getSubsections, route.section_id, {
     enabled: Boolean(route.section_id),
   })
-  const selection = new URLSearchParams(
-    Object.entries(route).filter(([key, value]) => value && key !== 'assignee_id'),
-  )
+  const selection = new URLSearchParams(routePayload(route))
+  selection.delete('assignee_id')
   const assignee = useApiQuery(getCatalogAssignees, selection.toString(), {
     enabled: Boolean(route.section_id),
   })
@@ -45,8 +49,4 @@ export function useRouteOptions(route) {
     subsection_id: subsection,
     assignee_id: assignee,
   }
-}
-
-export function routePayload(route) {
-  return Object.fromEntries(Object.entries(route).filter(([, value]) => value))
 }

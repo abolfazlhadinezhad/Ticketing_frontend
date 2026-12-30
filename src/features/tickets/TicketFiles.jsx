@@ -1,3 +1,4 @@
+import { findInvalidFile } from '../../utils/files.js'
 import { useState } from 'react'
 
 import { useApiQuery } from '../../hooks/use-api-query.js'
@@ -17,16 +18,22 @@ export default function TicketFiles({ files, onChange, disabled }) {
   function select(event) {
     const selected = [...files, ...event.target.files]
     event.target.value = ''
-    const invalid = selected.find((file) => {
-      const ext = extensions.find((suffix) => file.name.toLowerCase().endsWith(suffix))
-      return !ext || !file.size || file.size > limits[ext]
-    })
-    if (selected.length > max) setError('تعداد فایل‌ها از حد مجاز بیشتر است.')
-    else if (invalid) setError('فرمت یا حجم فایل «' + invalid.name + '» مجاز نیست.')
-    else {
-      setError('')
-      onChange(selected)
+    if (selected.length > max) {
+      setError('تعداد فایل‌ها از حد مجاز بیشتر است.')
+      return
     }
+    const invalid = findInvalidFile(selected, limits)
+    if (invalid) {
+      setError('فرمت یا حجم فایل «' + invalid.name + '» مجاز نیست.')
+      return
+    }
+    setError('')
+    onChange(selected)
+  }
+
+  function removeFile(index) {
+    onChange(files.filter((file, position) => position !== index))
+    setError('')
   }
 
   return (
@@ -73,10 +80,7 @@ export default function TicketFiles({ files, onChange, disabled }) {
                 type="button"
                 className="min-h-11 px-2 text-sm font-bold text-alert"
                 disabled={disabled}
-                onClick={() => {
-                  onChange(files.filter((_, n) => n !== index))
-                  setError('')
-                }}
+                onClick={() => removeFile(index)}
               >
                 حذف
               </button>

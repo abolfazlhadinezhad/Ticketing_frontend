@@ -11,18 +11,21 @@ import { feedbackTags } from './feedback-options.js'
 import { TicketFeedback } from './TicketUi.jsx'
 
 function RatingForm({ ticketId, saved }) {
-  const [rating, setRating] = useState('')
-  const [comment, setComment] = useState('')
-  const [tags, setTags] = useState([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+
   async function submit(event) {
     event.preventDefault()
     if (busy) return
+    const fields = new FormData(event.currentTarget)
+    const rating = Number(fields.get('rating'))
+    const comment = fields.get('comment')
+    const tags = fields.getAll('tags')
+
     setBusy(true)
     setError('')
     try {
-      await saveTicketFeedback(ticketId, { rating: Number(rating), comment, tags })
+      await saveTicketFeedback(ticketId, { rating, comment, tags })
       saved('بازخورد ذخیره شد.')
     } catch (requestError) {
       if (requestError.code === 'feedback_already_submitted') saved(ticketError(requestError))
@@ -51,8 +54,6 @@ function RatingForm({ ticketId, saved }) {
                 type="radio"
                 name="rating"
                 value={score}
-                checked={rating === score}
-                onChange={() => setRating(score)}
                 required
               />
               <span>{score.toLocaleString('fa-IR')} ستاره</span>
@@ -64,8 +65,7 @@ function RatingForm({ ticketId, saved }) {
         نظر شما
         <textarea
           className={fieldClass}
-          value={comment}
-          onChange={(event) => setComment(event.target.value)}
+          name="comment"
           maxLength={2000}
           rows={3}
         />
@@ -80,10 +80,8 @@ function RatingForm({ ticketId, saved }) {
             >
               <input
                 type="checkbox"
-                checked={tags.includes(key)}
-                onChange={(event) =>
-                  setTags(event.target.checked ? [...tags, key] : tags.filter((tag) => tag !== key))
-                }
+                name="tags"
+                value={key}
               />
               {label}
             </label>
