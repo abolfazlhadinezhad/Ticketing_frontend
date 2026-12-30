@@ -1,21 +1,21 @@
 import { ApiError, apiRequest } from './client.js'
 
-const listeners = new Set()
-let snapshot = { status: 'loading', user: null, error: null }
+const listeners = new Set() // مجموعه ای از تابع ها که باید از تغییر وضعیت باخبر باشن
+let session = { status: 'loading', user: null, error: null } //اخرین وضعیت ورود کاربر
 let access
 let csrf
-let refreshPending
-let initialization
-let generation = 0
+let pendingRefresh
+let initialSession
+let sessionVersion = 0
 let cookieQueue = Promise.resolve()
 
-function publish(status, user = null, error = null) {
-  snapshot = { status, user, error }
+function updateSession(status, user = null, error = null) {
+  session = { status, user, error }
   listeners.forEach((listener) => listener())
 }
 
 export function getSession() {
-  return snapshot
+  return session
 }
 
 export function subscribeSession(listener) {
@@ -24,27 +24,28 @@ export function subscribeSession(listener) {
 }
 
 function clearSession(status = 'guest') {
-  generation += 1
+  sessionVersion += 1
   access = undefined
   csrf = undefined
-  publish(status)
+  updateSession(status)
 }
 
-function acceptSession(data) {
+function saveSession(data) {
   if (data.user.role === 'ADMIN') {
     clearSession('admin')
     return null
   }
   access = data.access
   if (data.csrf_token) csrf = data.csrf_token
-  publish('authenticated', data.user)
+  updateSession('authenticated', data.user)
   return data.user
 }
 
-// Serialize refresh-cookie mutations across tabs when Web Locks are available.
+// ورود، خروج و تمدید نشست یک کوکی مشترک دارند و باید به ترتیب انجام شوند.
 function withCookieLock(callback) {
   const locks = globalThis.navigator?.locks
   if (locks) return locks.request('ticketing-session', callback)
+  // بدون Web Locks فقط درخواست‌های همین تب در صف قرار می‌گیرند.
   const task = cookieQueue.then(callback)
   cookieQueue = task.catch(() => {})
   return task
@@ -55,50 +56,62 @@ export async function getCsrfToken() {
   return data.csrf_token
 }
 
-async function postWithCsrf(path, body, token, retry = true) {
-  if (!csrf) {
-    csrf = await getCsrfToken()
+async function postWithCsrf(path, body, token) {
+  async function send() {
+    if (!csrf) csrf = await getCsrfToken()
+    return apiRequest(path, { method: 'POST', body, access: token, csrf })
   }
+
   try {
-    return await apiRequest(path, { method: 'POST', body, access: token, csrf })
+    return await send()
   } catch (error) {
-    if (error.code !== 'csrf_failed' || !retry) throw error
+    if (error.code !== 'csrf_failed') throw error
+    // اگر کوکی تغییر کرده، فقط یک بار با توکن جدید تلاش می‌کنیم.
     csrf = undefined
-    return postWithCsrf(path, body, token, false)
+    return send()
   }
 }
 
-// Share one refresh request between concurrent callers.
-function refreshSession() {
-  if (refreshPending) return refreshPending
-  const started = generation
-  refreshPending = withCookieLock(async () => {
-    if (started !== generation) return null
-    try {
-      return acceptSession(await postWithCsrf('auth/refresh/'))
-    } catch (error) {
-      if (error.code !== 'invalid_refresh') throw error
-      clearSession()
-      return null
-    }
-  }).finally(() => {
-    refreshPending = undefined
+async function requestNewToken() {
+  try {
+    const data = await postWithCsrf('auth/refresh/')
+    return saveSession(data)
+  } catch (error) {
+    if (error.code !== 'invalid_refresh') throw error
+    clearSession()
+    return null
+  }
+}
+
+async function refreshSession() {
+  // درخواست‌های هم‌زمان منتظر همان تمدید اول می‌مانند.
+  if (pendingRefresh) return pendingRefresh
+
+  const requestVersion = sessionVersion
+  pendingRefresh = withCookieLock(() => {
+    if (requestVersion !== sessionVersion) return null
+    return requestNewToken()
   })
-  return refreshPending
+
+  try {
+    return await pendingRefresh
+  } finally {
+    pendingRefresh = undefined
+  }
 }
 
 export function startSession({ retry = false } = {}) {
-  if (initialization && !retry) return initialization
-  publish('loading')
-  initialization = refreshSession().catch((error) => publish('unavailable', null, error))
-  return initialization
+  if (initialSession && !retry) return initialSession
+  updateSession('loading')
+  initialSession = refreshSession().catch((error) => updateSession('unavailable', null, error))
+  return initialSession
 }
 
 export function signIn(credentials) {
   return withCookieLock(async () => {
     const data = await postWithCsrf('auth/login/', credentials)
-    generation += 1
-    return acceptSession(data)
+    sessionVersion += 1
+    return saveSession(data)
   })
 }
 
@@ -109,33 +122,36 @@ export function signOut() {
   })
 }
 
-async function withAccess(request) {
-  // A generation change prevents an old request from retrying with a different user.
-  const started = generation
-  const original = access
-  if (!original) throw new ApiError(401, { code: 'not_authenticated' })
+async function withAccessToken(request) {
+  // درخواست قبلی نباید با حساب کاربر جدید تکرار شود.
+  const requestVersion = sessionVersion
+  const requestToken = access
+  if (!requestToken) throw new ApiError(401, { code: 'not_authenticated' })
   try {
-    return await request(original)
+    return await request(requestToken)
   } catch (error) {
-    if (started !== generation) throw error
+    if (requestVersion !== sessionVersion) throw error
     if (error.code === 'invalid_token') clearSession()
     if (error.code !== 'token_expired') throw error
-    if (access === original) await refreshSession()
-    if (!access || started !== generation) throw error
+    // ممکن است درخواست دیگری قبلاً توکن را تمدید کرده باشد.
+    if (access === requestToken) await refreshSession()
+    if (!access || requestVersion !== sessionVersion) throw error
     return request(access)
   }
 }
 
+export function sessionRequest(path, options) {
+  return withAccessToken((token) => apiRequest(path, { ...options, access: token }))
+}
+
 export function changePassword(credentials) {
-  return withAccess((token) =>
-    withCookieLock(async () => {
+  function submit(token) {
+    return withCookieLock(async () => {
       if (token !== access) throw new ApiError(401, { code: 'token_expired' })
       await postWithCsrf('auth/password/change/', credentials, token)
       clearSession()
-    }),
-  )
-}
+    })
+  }
 
-export function sessionRequest(path, options) {
-  return withAccess((token) => apiRequest(path, { ...options, access: token }))
+  return withAccessToken(submit)
 }

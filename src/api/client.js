@@ -11,8 +11,81 @@ export class ApiError extends Error {
   }
 }
 
-// XMLHttpRequest exposes upload progress while Fetch handles ordinary requests.
-function uploadRequest(url, method, headers, body, signal, onProgress) {
+export async function apiRequest(
+  path,
+  { method = 'GET', body, access, csrf, signal, onUploadProgress, responseType } = {},
+) {
+  const headers = { Accept: 'application/json' }
+  if (access) headers.Authorization = `Bearer ${access}`
+  if (csrf) headers['X-CSRFToken'] = csrf
+  const isForm = body instanceof FormData
+  const url = API_BASE_PATH + path
+  if (isForm && onUploadProgress && typeof XMLHttpRequest !== 'undefined') {
+    return uploadRequest(url, { method, headers, body, signal, onUploadProgress })
+  }
+  if (body !== undefined && !isForm) {
+    headers['Content-Type'] = 'application/json'
+    body = JSON.stringify(body)
+  }
+
+  let response
+  try {
+    response = await fetch(url, {
+      method,
+      headers,
+      signal,
+      body,
+      credentials: 'same-origin',
+      cache: 'no-store',
+      redirect: 'error',
+    })
+  } catch (error) {
+    if (error.name === 'AbortError') throw error
+    throw new ApiError(0, { code: 'network_error', detail: 'Network request failed.' })
+  }
+
+  return readResponse(response, responseType)
+}
+
+async function readResponse(response, responseType) {
+  if (response.status === 204) return null
+  if (response.ok && responseType === 'blob') return response.blob()
+  let payload = null
+  if (response.headers.get('Content-Type')?.includes('application/json')) {
+    payload = await response.json().catch(() => null)
+  }
+
+  if (!response.ok)
+    throw new ApiError(response.status, payload, response.headers.get('Retry-After'))
+  if (payload === null) throw new ApiError(502, { code: 'unexpected_response' })
+  return payload
+}
+
+// فقط لینک صفحه‌های همین API را دنبال می‌کنیم.
+export async function getAllPages(request, path, options) {
+  let page = await request(path, options)
+  const results = [...page.results]
+  while (page.next?.startsWith(API_BASE_PATH)) {
+    const nextPath = page.next.slice(API_BASE_PATH.length)
+    page = await request(nextPath, options)
+    results.push(...page.results)
+  }
+  return results
+}
+
+export function attachmentBody(data, files = []) {
+  if (!files.length) return data
+
+  const body = new FormData()
+  for (const [key, value] of Object.entries(data)) {
+    if (value) body.append(key, value)
+  }
+  for (const file of files) body.append('attachments', file)
+  return body
+}
+
+// برای نمایش درصد پیشرفت آپلود از XMLHttpRequest استفاده می‌کنیم.
+function uploadRequest(url, { method, headers, body, signal, onUploadProgress }) {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
       reject(signal.reason)
@@ -24,7 +97,7 @@ function uploadRequest(url, method, headers, body, signal, onProgress) {
     request.timeout = 90_000
     for (const [name, value] of Object.entries(headers)) request.setRequestHeader(name, value)
     request.upload.onprogress = (event) => {
-      if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100))
+      if (event.lengthComputable) onUploadProgress(Math.round((event.loaded / event.total) * 100))
     }
     const abort = () => request.abort()
     signal?.addEventListener('abort', abort, { once: true })
@@ -44,68 +117,4 @@ function uploadRequest(url, method, headers, body, signal, onProgress) {
     }
     request.send(body)
   })
-}
-
-export async function apiRequest(
-  path,
-  { method = 'GET', body, access, csrf, signal, onUploadProgress, responseType } = {},
-) {
-  const headers = { Accept: 'application/json' }
-  if (access) headers.Authorization = `Bearer ${access}`
-  if (csrf) headers['X-CSRFToken'] = csrf
-  const isForm = body instanceof FormData
-  const url = API_BASE_PATH + path
-  if (isForm && onUploadProgress && typeof XMLHttpRequest !== 'undefined') {
-    return uploadRequest(url, method, headers, body, signal, onUploadProgress)
-  }
-  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
-
-  let response
-  try {
-    response = await fetch(url, {
-      method,
-      headers,
-      signal,
-      body: body === undefined || isForm ? body : JSON.stringify(body),
-      credentials: 'same-origin',
-      cache: 'no-store',
-      redirect: 'error',
-    })
-  } catch (error) {
-    if (error.name === 'AbortError') throw error
-    throw new ApiError(0, { code: 'network_error', detail: 'Network request failed.' })
-  }
-
-  if (response.status === 204) return null
-  if (response.ok && responseType === 'blob') return response.blob()
-  const json = response.headers.get('Content-Type')?.includes('application/json')
-  const payload = json ? await response.json().catch(() => null) : null
-  if (!response.ok)
-    throw new ApiError(response.status, payload, response.headers.get('Retry-After'))
-  if (payload === null) throw new ApiError(502, { code: 'unexpected_response' })
-  return payload
-}
-
-// Keep pagination on the same origin and pass the same cancellation signal to every page.
-export async function getAllPages(request, path, options) {
-  const first = await request(path, options)
-  const results = [...first.results]
-  let next = first.next
-  while (next?.startsWith(API_BASE_PATH)) {
-    const page = await request(next.slice(API_BASE_PATH.length), options)
-    results.push(...page.results)
-    next = page.next
-  }
-  return results
-}
-
-export function attachmentBody(data, files = []) {
-  if (!files.length) return data
-
-  const body = new FormData()
-  for (const [key, value] of Object.entries(data)) {
-    if (value) body.append(key, value)
-  }
-  for (const file of files) body.append('attachments', file)
-  return body
 }

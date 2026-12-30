@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { signIn, signOut } from '../src/api/auth.api.js'
+import { getSession, signIn, signOut } from '../src/api/auth.api.js'
 import { getSections } from '../src/api/catalog.api.js'
 import { createTicket, getTicketDetails } from '../src/api/tickets.api.js'
 import { getUnreadNotificationCount } from '../src/api/notifications.api.js'
@@ -90,4 +90,45 @@ test('guest FAQ votes use CSRF and no bearer token', async (t) => {
   assert.equal(options.method, 'PUT')
   assert.equal(options.headers['X-CSRFToken'], 'guest-csrf')
   assert.equal(options.headers.Authorization, undefined)
+})
+
+test('login retries a rejected CSRF token only once', async (t) => {
+  const tokens = []
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (url.endsWith('auth/csrf/')) return json({ csrf_token: 'csrf-' + tokens.length })
+    tokens.push(options.headers['X-CSRFToken'])
+    return json({ code: 'csrf_failed' }, 403)
+  })
+
+  await assert.rejects(signIn({}), { code: 'csrf_failed' })
+  assert.deepEqual(tokens, ['csrf-0', 'csrf-1'])
+})
+
+test('an expired request cannot retry under a different account', async (t) => {
+  let finishRequest
+  const pending = new Promise((resolve) => {
+    finishRequest = resolve
+  })
+  const tokens = []
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (url.endsWith('auth/csrf/')) return json({ csrf_token: 'csrf' })
+    if (url.endsWith('auth/login/')) {
+      const { student_id } = JSON.parse(options.body)
+      return json({ user: { id: student_id, role: 'STUDENT' }, access: student_id })
+    }
+    if (url.endsWith('auth/logout/')) return new globalThis.Response(null, { status: 204 })
+    tokens.push(options.headers.Authorization)
+    return pending
+  })
+
+  await signIn({ student_id: 'first' })
+  const detail = getTicketDetails('ticket')
+  await signOut()
+  await signIn({ student_id: 'second' })
+  finishRequest(json({ code: 'token_expired' }, 401))
+
+  await assert.rejects(detail, { code: 'token_expired' })
+  assert.deepEqual(tokens, ['Bearer first'])
+  assert.equal(getSession().user.id, 'second')
+  await signOut()
 })

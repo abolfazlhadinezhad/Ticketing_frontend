@@ -10,6 +10,23 @@ import { authErrorMessage } from '../../features/auth/messages.js'
 import { normalizeIdentifier, publicLoginRoles } from '../../features/auth/roles.js'
 import { useSession } from '../../features/auth/use-session.js'
 
+function loginDestination(from) {
+  if (typeof from !== 'string' || from.includes('\\')) return '/app'
+  if (from.startsWith('/app/')) return from
+  if (/^\/faq\/[^/?#]+$/.test(from)) return from
+  return '/app'
+}
+
+function validateLogin(role, identifier, password) {
+  const fieldErrors = {}
+  if (!identifier) fieldErrors.identifier = 'این فیلد را وارد کنید.'
+  else if (role === 'STUDENT' && !/^[0-9]{10}$/.test(identifier)) {
+    fieldErrors.identifier = 'شماره دانشجویی باید دقیقاً ۱۰ رقم باشد.'
+  }
+  if (!password) fieldErrors.password = 'رمز عبور را وارد کنید.'
+  return fieldErrors
+}
+
 export default function LoginPage() {
   const session = useSession()
   const { state } = useLocation()
@@ -21,14 +38,9 @@ export default function LoginPage() {
   const [errors, setErrors] = useState({})
 
   if (session.status === 'authenticated') {
-    const from = state?.from
-    const valid =
-      typeof from === 'string' &&
-      !from.includes('\\') &&
-      (from === '/app' || from.startsWith('/app/') || /^\/faq\/[^/?#]+$/.test(from))
     return (
       <Navigate
-        to={valid ? from : '/app'}
+        to={loginDestination(state?.from)}
         replace
       />
     )
@@ -46,12 +58,7 @@ export default function LoginPage() {
     event.preventDefault()
     if (busy) return
     const normalized = normalizeIdentifier(identifier)
-    const fieldErrors = {}
-    if (!normalized) fieldErrors.identifier = 'این فیلد را وارد کنید.'
-    else if (role.value === 'STUDENT' && !/^[0-9]{10}$/.test(normalized)) {
-      fieldErrors.identifier = 'شماره دانشجویی باید دقیقاً ۱۰ رقم باشد.'
-    }
-    if (!password) fieldErrors.password = 'رمز عبور را وارد کنید.'
+    const fieldErrors = validateLogin(role.value, normalized, password)
     setErrors(fieldErrors)
     if (Object.keys(fieldErrors).length) return
 
@@ -60,11 +67,11 @@ export default function LoginPage() {
       await signIn({ login_type: role.value, [role.field]: normalized, password })
       setPassword('')
     } catch (error) {
-      setErrors(
-        error.fields?.[role.field]
-          ? { identifier: 'قالب شناسه را بررسی کنید.' }
-          : { form: authErrorMessage(error) },
-      )
+      if (error.fields?.[role.field]) {
+        setErrors({ identifier: 'قالب شناسه را بررسی کنید.' })
+      } else {
+        setErrors({ form: authErrorMessage(error) })
+      }
     } finally {
       setBusy(false)
     }
