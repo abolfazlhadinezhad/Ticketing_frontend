@@ -32,7 +32,7 @@ export default function TicketConversation({
   const [error, setError] = useState('')
   const [picker, setPicker] = useState(false)
   const thread = useRef(null)
-  const query = useApiQuery(getTicketMessages, { ticketId, page }, { revision })
+  const query = useApiQuery(getTicketMessages, ticketId, { page, revision })
   useMessageReads(ticketId, thread, query.data?.results, userId)
 
   function insertReply(text) {

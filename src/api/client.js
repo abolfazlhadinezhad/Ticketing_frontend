@@ -61,7 +61,7 @@ async function readResponse(response, responseType) {
   return payload
 }
 
-// فقط لینک صفحه‌های همین API را دنبال می‌کنیم.
+// فقط پیوندهای صفحه‌بندی همین سرویس را دنبال می‌کنیم.
 export async function getAllPages(request, path, options) {
   let page = await request(path, options)
   const results = [...page.results]
@@ -84,7 +84,7 @@ export function attachmentBody(data, files = []) {
   return body
 }
 
-// برای نمایش درصد پیشرفت آپلود از XMLHttpRequest استفاده می‌کنیم.
+// برای نمایش درصد پیشرفت، ارسال فایل را جداگانه انجام می‌دهیم.
 function uploadRequest(url, { method, headers, body, signal, onUploadProgress }) {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
@@ -103,7 +103,11 @@ function uploadRequest(url, { method, headers, body, signal, onUploadProgress })
     signal?.addEventListener('abort', abort, { once: true })
     request.onloadend = () => signal?.removeEventListener('abort', abort)
     request.onabort = () => reject(new DOMException('Request aborted.', 'AbortError'))
-    request.onerror = request.ontimeout = () => reject(new ApiError(0, { code: 'network_error' }))
+    function networkError() {
+      reject(new ApiError(0, { code: 'network_error' }))
+    }
+    request.onerror = networkError
+    request.ontimeout = networkError
     request.onload = () => {
       if (request.status < 200 || request.status >= 300) {
         reject(

@@ -11,7 +11,7 @@ import QueryFeedback from '../../components/common/QueryFeedback.jsx'
 export default function NotificationsPage() {
   const [unread, setUnread] = useState(false)
   const [page, setPage] = useState(1)
-  const list = useApiQuery(getNotifications, { page, unread })
+  const list = useApiQuery(getNotifications, unread, { page })
   return (
     <section className="space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">

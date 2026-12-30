@@ -1,7 +1,8 @@
-import { useSyncExternalStore } from 'react'
+import { createContext, useContext } from 'react'
 
-import { getSession, subscribeSession } from '../../api/auth.api.js'
+export const SessionContext = createContext(null)
 
+// وضعیت ورود در ریشهٔ برنامه نگهداری می‌شود و همهٔ صفحه‌ها آن را از همین‌جا می‌خوانند.
 export function useSession() {
-  return useSyncExternalStore(subscribeSession, getSession)
+  return useContext(SessionContext)
 }

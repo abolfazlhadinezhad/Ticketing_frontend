@@ -3,9 +3,14 @@ import { test } from 'node:test'
 
 import { getSession, signIn, signOut } from '../src/api/auth.api.js'
 import { getSections } from '../src/api/catalog.api.js'
-import { createTicket, getTicketDetails } from '../src/api/tickets.api.js'
-import { getUnreadNotificationCount } from '../src/api/notifications.api.js'
-import { changeFaqVote } from '../src/api/faq.api.js'
+import {
+  createTicket,
+  getTicketDetails,
+  getTicketMessages,
+  getTicketHistory,
+} from '../src/api/tickets.api.js'
+import { getNotifications, getUnreadNotificationCount } from '../src/api/notifications.api.js'
+import { changeFaqVote, getFaqAnswers, getMyFaqAnswers } from '../src/api/faq.api.js'
 
 function json(data, status = 200) {
   return new globalThis.Response(JSON.stringify(data), {
@@ -131,4 +136,43 @@ test('an expired request cannot retry under a different account', async (t) => {
   assert.deepEqual(tokens, ['Bearer first'])
   assert.equal(getSession().user.id, 'second')
   await signOut()
+})
+
+test('paged requests keep the page, account and cancellation signal', async (t) => {
+  const calls = []
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    if (url.endsWith('auth/csrf/')) return json({ csrf_token: 'csrf' })
+    if (url.endsWith('auth/login/'))
+      return json({ user: { id: 'student', role: 'STUDENT' }, access: 'token' })
+    if (url.endsWith('auth/logout/')) return new globalThis.Response(null, { status: 204 })
+    calls.push({ url, options })
+    return json({ results: [] })
+  })
+
+  await signIn({ student_id: '0000000001' })
+  const { signal } = new globalThis.AbortController()
+  const options = { page: 3, signal, signedIn: true }
+  await getTicketMessages('ticket', options)
+  await getTicketHistory('ticket', options)
+  await getNotifications(true, options)
+  await getNotifications(false, options)
+  await getMyFaqAnswers('question', options)
+  await getFaqAnswers('question', { page: 2, signal, signedIn: false })
+  await signOut()
+
+  assert.deepEqual(
+    calls.map((call) => call.url),
+    [
+      '/api/v1/tickets/ticket/messages/?page=3',
+      '/api/v1/tickets/ticket/history/?page=3',
+      '/api/v1/notifications/?page=3&unread=true',
+      '/api/v1/notifications/?page=3',
+      '/api/v1/faq/posts/question/my-answers/?page=3',
+      '/api/v1/faq/posts/question/answers/?page=2',
+    ],
+  )
+  for (const call of calls) assert.equal(call.options.signal, signal)
+  for (const call of calls.slice(0, -1))
+    assert.equal(call.options.headers.Authorization, 'Bearer token')
+  assert.equal(calls.at(-1).options.headers.Authorization, undefined)
 })

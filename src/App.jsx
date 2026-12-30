@@ -1,7 +1,8 @@
-import { lazy, useEffect } from 'react'
+import { lazy, useEffect, useState } from 'react'
 import { BrowserRouter, Link, Route, Routes } from 'react-router'
 
-import { startSession } from './api/auth.api.js'
+import { connectSession, getSession } from './api/auth.api.js'
+import { SessionContext } from './features/auth/use-session.js'
 
 import Button from './components/ui/Button.jsx'
 import StatusMessage from './components/ui/StatusMessage.jsx'
@@ -25,9 +26,15 @@ function PageLoadError() {
   )
 }
 
-// A deployment can replace a chunk while an older tab is still open.
+// بعد از انتشار نسخهٔ جدید ممکن است فایل صفحهٔ قبلی دیگر موجود نباشد.
 function lazyPage(load) {
-  return lazy(() => load().catch(() => ({ default: PageLoadError })))
+  return lazy(async () => {
+    try {
+      return await load()
+    } catch {
+      return { default: PageLoadError }
+    }
+  })
 }
 
 const PasswordPage = lazyPage(() => import('./pages/auth/PasswordPage.jsx'))
@@ -38,10 +45,20 @@ const TicketListPage = lazyPage(() => import('./pages/tickets/TicketListPage.jsx
 const TicketNewPage = lazyPage(() => import('./pages/tickets/TicketNewPage.jsx'))
 
 export default function App() {
+  const [session, setSession] = useState(getSession)
+
   useEffect(() => {
-    startSession()
+    return connectSession(setSession)
   }, [])
 
+  return (
+    <SessionContext.Provider value={session}>
+      <AppRoutes />
+    </SessionContext.Provider>
+  )
+}
+
+function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>

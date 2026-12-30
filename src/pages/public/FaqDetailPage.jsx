@@ -93,12 +93,12 @@ function Detail({ slug }) {
   const [revision, setRevision] = useState(0)
   const sessionQuery = { signedIn, revision, viewer: user?.id }
   const post = useApiQuery(getFaqPost, slug, { revision })
-  const answers = useApiQuery(getFaqAnswers, { slug, page }, sessionQuery)
-  const own = useApiQuery(
-    getMyFaqAnswers,
-    { slug, page: privatePage },
-    { ...sessionQuery, enabled: canAnswer },
-  )
+  const answers = useApiQuery(getFaqAnswers, slug, { ...sessionQuery, page })
+  const own = useApiQuery(getMyFaqAnswers, slug, {
+    ...sessionQuery,
+    page: privatePage,
+    enabled: canAnswer,
+  })
   function reload() {
     setRevision((value) => value + 1)
   }
@@ -141,12 +141,18 @@ function Detail({ slug }) {
             >
               پاسخ‌ها
             </h2>
-            {answers.status !== 'ready' ? (
+            {answers.status !== 'ready' && (
               <FaqFeedback
                 query={answers}
                 loading="در حال دریافت پاسخ‌ها…"
               />
-            ) : answers.data.results.length ? (
+            )}
+            {answers.data?.results.length === 0 && (
+              <p className="rounded-xl border border-line bg-surface px-5 py-4 text-muted">
+                هنوز پاسخی منتشر نشده است.
+              </p>
+            )}
+            {answers.data?.results.length > 0 && (
               <ol className="space-y-4">
                 {answers.data.results.map((answer) => (
                   <li key={answer.id}>
@@ -162,10 +168,6 @@ function Detail({ slug }) {
                   </li>
                 ))}
               </ol>
-            ) : (
-              <p className="rounded-xl border border-line bg-surface px-5 py-4 text-muted">
-                هنوز پاسخی منتشر نشده است.
-              </p>
             )}
             <Pagination
               data={answers.data}

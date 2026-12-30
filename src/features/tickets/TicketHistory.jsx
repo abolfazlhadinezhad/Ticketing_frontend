@@ -61,7 +61,7 @@ function EventData({ event }) {
 
 export default function TicketHistory({ ticketId, revision }) {
   const [page, setPage] = useState(1)
-  const query = useApiQuery(getTicketHistory, { ticketId, page }, { revision })
+  const query = useApiQuery(getTicketHistory, ticketId, { page, revision })
   return (
     <section
       className={cardClass + ' space-y-4'}

@@ -214,6 +214,7 @@ test.describe('university sign-in against the backend', () => {
 
     try {
       await expect(page).toHaveURL(/\/login$/)
+      await expect(page.getByText('رمز عبور تغییر کرد. با رمز جدید وارد شوید.')).toBeVisible()
       await signInSupporter(newPassword)
     } finally {
       const csrf = await page.request.get('/api/v1/auth/csrf/')
@@ -231,4 +232,41 @@ test.describe('university sign-in against the backend', () => {
       expect(restore.status()).toBe(204)
     }
   })
+})
+
+test('session retry restores the workspace and an invalid token returns to login', async ({ page }) => {
+  let refreshes = 0
+  await page.route('**/api/v1/auth/csrf/', (route) =>
+    route.fulfill({ json: { csrf_token: 'test' } }),
+  )
+  await page.route('**/api/v1/auth/refresh/', (route) => {
+    refreshes += 1
+    if (refreshes === 1) return route.abort()
+    return route.fulfill({
+      json: {
+        access: 'test-token',
+        user: { id: 'student', role: 'STUDENT', display_name: 'دانشجو', capabilities: {} },
+      },
+    })
+  })
+  await page.route('**/api/v1/notifications/unread-count/', (route) =>
+    route.fulfill({ json: { unread_count: 0 } }),
+  )
+  await page.route('**/api/v1/tickets/overview/', (route) =>
+    route.fulfill({ json: { total: 0, open: 0, closed: 0 } }),
+  )
+  await page.route('**/api/v1/tickets/?*', (route) =>
+    route.fulfill({ json: { count: 0, results: [] } }),
+  )
+  await page.route('**/api/v1/notifications/?*', (route) =>
+    route.fulfill({ status: 401, json: { code: 'invalid_token' } }),
+  )
+
+  await page.goto('/app')
+  await page.getByRole('button', { name: 'تلاش دوباره' }).click()
+  await expect(page.getByRole('heading', { name: 'پنل دانشجو' })).toBeVisible()
+  await page.getByRole('link', { name: 'اعلان‌ها' }).click()
+  await expect(page).toHaveURL(/\/login$/)
+  await expect(page.getByRole('button', { name: 'ورود به حساب' })).toBeVisible()
+  expect(refreshes).toBe(2)
 })

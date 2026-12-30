@@ -65,10 +65,16 @@ function TicketDetail({ id }) {
   const openedId = ticket?.id
   useEffect(() => {
     if (!openedId) return
-    acknowledgeTicketOpen(openedId).then(
-      () => window.dispatchEvent(new Event('ticket-notifications-read')),
-      () => setReadError(true),
-    )
+    async function markAsRead() {
+      try {
+        await acknowledgeTicketOpen(openedId)
+        window.dispatchEvent(new Event('ticket-notifications-read'))
+      } catch {
+        setReadError(true)
+      }
+    }
+
+    markAsRead()
   }, [openedId])
   const isSupporter = user.role === 'SUPPORTER'
   const ownTicket = ticket?.created_by_me

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
 
 import { changePassword } from '../../api/auth.api.js'
 
@@ -15,8 +14,28 @@ const passwordErrors = {
   password_unchanged: 'رمز جدید باید با رمز فعلی متفاوت باشد.',
 }
 
+function validatePassword(current, next, confirmation) {
+  const errors = {}
+  if (!current) errors.current = 'رمز فعلی را وارد کنید.'
+  if (!next) errors.next = 'رمز جدید را وارد کنید.'
+  if (next !== confirmation) errors.confirm = 'تکرار رمز جدید با رمز واردشده یکسان نیست.'
+  return errors
+}
+
+function passwordRequestErrors(error) {
+  const fields = error.fields || {}
+  if (!fields.current_password && !fields.new_password) return { form: authErrorMessage(error) }
+
+  const errors = {}
+  if (fields.current_password) errors.current = 'رمز فعلی درست نیست.'
+  if (fields.new_password) {
+    const code = fields.new_password[0]?.code
+    errors.next = passwordErrors[code] || 'یک رمز جدید معتبر انتخاب کنید.'
+  }
+  return errors
+}
+
 export default function PasswordPage() {
-  const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
   const [errors, setErrors] = useState({})
 
@@ -27,30 +46,15 @@ export default function PasswordPage() {
     const currentPassword = data.get('current_password')
     const newPassword = data.get('new_password')
     const confirmation = data.get('confirmation')
-    if (!currentPassword || !newPassword || newPassword !== confirmation) {
-      setErrors({
-        current: !currentPassword ? 'رمز فعلی را وارد کنید.' : '',
-        next: !newPassword ? 'رمز جدید را وارد کنید.' : '',
-        confirm: newPassword !== confirmation ? 'تکرار رمز جدید با رمز واردشده یکسان نیست.' : '',
-      })
-      return
-    }
-    setErrors({})
+    const validation = validatePassword(currentPassword, newPassword, confirmation)
+    setErrors(validation)
+    if (Object.keys(validation).length) return
+
     setBusy(true)
     try {
       await changePassword({ current_password: currentPassword, new_password: newPassword })
-      navigate('/login', { replace: true, state: { passwordChanged: true } })
     } catch (error) {
-      if (error.fields?.current_password || error.fields?.new_password) {
-        setErrors({
-          current: error.fields.current_password ? 'رمز فعلی درست نیست.' : '',
-          next: error.fields.new_password
-            ? passwordErrors[error.fields.new_password[0]?.code] || 'یک رمز جدید معتبر انتخاب کنید.'
-            : '',
-        })
-      } else {
-        setErrors({ form: authErrorMessage(error) })
-      }
+      setErrors(passwordRequestErrors(error))
       setBusy(false)
     }
   }

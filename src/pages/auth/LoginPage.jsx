@@ -103,7 +103,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 className="mt-2 min-h-11 cursor-pointer font-bold text-campus underline"
-                onClick={() => startSession({ retry: true })}
+                onClick={startSession}
               >
                 بررسی دوبارهٔ نشست
               </button>

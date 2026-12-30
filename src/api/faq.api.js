@@ -22,11 +22,11 @@ export function getFaqPost(slug, options) {
   return faqRequest(`posts/${encodeURIComponent(slug)}/`, options)
 }
 
-export function getFaqAnswers({ slug, page }, options) {
+export function getFaqAnswers(slug, { page, ...options }) {
   return faqRequest(`posts/${encodeURIComponent(slug)}/answers/?page=${page}`, options)
 }
 
-export function getMyFaqAnswers({ slug, page }, options) {
+export function getMyFaqAnswers(slug, { page, ...options }) {
   return faqRequest(`posts/${encodeURIComponent(slug)}/my-answers/?page=${page}`, options)
 }
 

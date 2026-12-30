@@ -72,12 +72,18 @@ export default function FaqArchivePage({ search = false }) {
             </p>
           )}
         </div>
-        {posts.status !== 'ready' ? (
+        {posts.status !== 'ready' && (
           <FaqFeedback
             query={posts}
             loading="در حال دریافت فهرست سؤالات…"
           />
-        ) : posts.data.results.length ? (
+        )}
+        {posts.data?.results.length === 0 && (
+          <p className="rounded-xl border border-line bg-surface p-6 text-muted">
+            سؤالی با این معیارها پیدا نشد.
+          </p>
+        )}
+        {posts.data?.results.length > 0 && (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {posts.data.results.map((post) => (
               <li
@@ -88,10 +94,6 @@ export default function FaqArchivePage({ search = false }) {
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="rounded-xl border border-line bg-surface p-6 text-muted">
-            سؤالی با این معیارها پیدا نشد.
-          </p>
         )}
         <Pagination
           data={posts.data}

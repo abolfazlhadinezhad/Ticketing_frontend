@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { Link, NavLink, Outlet } from 'react-router'
 
 import { useApiQuery } from '../hooks/use-api-query.js'
 import { getUnreadNotificationCount } from '../api/notifications.api.js'
@@ -68,7 +68,6 @@ function UnreadCount() {
 
 export default function WorkspaceLayout() {
   const { user } = useSession()
-  const navigate = useNavigate()
   const [logoutBusy, setLogoutBusy] = useState(false)
   const [logoutError, setLogoutError] = useState('')
 
@@ -77,7 +76,6 @@ export default function WorkspaceLayout() {
     setLogoutError('')
     try {
       await signOut()
-      navigate('/login', { replace: true })
     } catch (error) {
       setLogoutError(authErrorMessage(error))
       setLogoutBusy(false)

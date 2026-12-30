@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// مثل nginx.conf، بررسی دسترسی مسیر قدیمی مدیریت را به جنگو بسپار.
+// مثل سرور اصلی، بررسی دسترسی مسیر قدیمی مدیریت را به جنگو بسپار.
 function redirectLegacyAdmin(req, res, next) {
   if (!/^\/app\/admin(?:\/|\?|$)/.test(req.url)) return next()
   res.writeHead(302, { Location: '/admin/', 'Cache-Control': 'no-store' })

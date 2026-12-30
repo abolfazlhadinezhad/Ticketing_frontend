@@ -39,9 +39,9 @@ export default function ReplyPicker({ ticketId, select }) {
           />
         </label>
       </div>
-      {!query.data ? (
-        <TicketFeedback query={query} />
-      ) : query.data.count ? (
+      {!query.data && <TicketFeedback query={query} />}
+      {query.data?.count === 0 && <p className="text-sm text-muted">پاسخ آماده‌ای پیدا نشد.</p>}
+      {query.data?.count > 0 && (
         <>
           <ul className="space-y-1">
             {query.data.results.map((reply) => (
@@ -63,8 +63,6 @@ export default function ReplyPicker({ ticketId, select }) {
             label="صفحه‌بندی پاسخ‌های آماده"
           />
         </>
-      ) : (
-        <p className="text-sm text-muted">پاسخ آماده‌ای پیدا نشد.</p>
       )}
     </aside>
   )

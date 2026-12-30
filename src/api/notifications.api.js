@@ -1,6 +1,6 @@
 import { sessionRequest } from './auth.api.js'
 
-export function getNotifications({ page, unread }, options) {
+export function getNotifications(unread, { page, ...options }) {
   return sessionRequest('notifications/?page=' + page + (unread ? '&unread=true' : ''), options)
 }
 

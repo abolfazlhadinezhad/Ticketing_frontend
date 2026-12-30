@@ -30,9 +30,15 @@ function ReplyManager() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [pendingDelete, setPendingDelete] = useState(null)
-  const list = useApiQuery(getSavedReplies, new URLSearchParams({ page, ...filters }).toString(), {
-    revision,
-  })
+  const params = new URLSearchParams({ page, ...filters })
+  const list = useApiQuery(getSavedReplies, params.toString(), { revision })
+
+  function search(event) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    setFilters({ q: form.get('q'), category: form.get('category') })
+    setPage(1)
+  }
 
   function saveReply(id, fields) {
     const message = 'پاسخ آماده ذخیره شد.'
@@ -85,11 +91,7 @@ function ReplyManager() {
       )}
       <form
         className={cardClass + ' grid items-end gap-3 sm:grid-cols-[1fr_1fr_auto]'}
-        onSubmit={(event) => {
-          event.preventDefault()
-          setFilters(Object.fromEntries(new FormData(event.currentTarget)))
-          setPage(1)
-        }}
+        onSubmit={search}
       >
         <label className="text-sm font-bold">
           جست‌وجو
@@ -109,9 +111,11 @@ function ReplyManager() {
         </label>
         <Button type="submit">جست‌وجو</Button>
       </form>
-      {!list.data ? (
-        <TicketFeedback query={list} />
-      ) : list.data.count ? (
+      {!list.data && <TicketFeedback query={list} />}
+      {list.data?.count === 0 && (
+        <p className={cardClass + ' text-muted'}>پاسخ آماده‌ای پیدا نشد.</p>
+      )}
+      {list.data?.count > 0 && (
         <>
           <ul className="space-y-3">
             {list.data.results.map((item) => (
@@ -171,8 +175,6 @@ function ReplyManager() {
             label="صفحه‌بندی پاسخ‌های آماده"
           />
         </>
-      ) : (
-        <p className={cardClass + ' text-muted'}>پاسخ آماده‌ای پیدا نشد.</p>
       )}
     </section>
   )

@@ -86,9 +86,11 @@ export default function WorkspacePage() {
             مشاهدهٔ همه ←
           </Link>
         </div>
-        {!recent.data ? (
-          <TicketFeedback query={recent} />
-        ) : recent.data.count ? (
+        {!recent.data && <TicketFeedback query={recent} />}
+        {recent.data?.count === 0 && (
+          <p className="p-6 text-muted">هنوز تیکتی برای نمایش وجود ندارد.</p>
+        )}
+        {recent.data?.count > 0 && (
           <ul className="divide-y divide-line">
             {recent.data.results.map((ticket) => (
               <li key={ticket.id}>
@@ -109,8 +111,6 @@ export default function WorkspacePage() {
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="p-6 text-muted">هنوز تیکتی برای نمایش وجود ندارد.</p>
         )}
       </section>
     </>

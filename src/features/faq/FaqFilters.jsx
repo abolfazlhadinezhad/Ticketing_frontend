@@ -6,15 +6,17 @@ const field =
   'min-h-12 w-full rounded-xl border border-line bg-paper px-3 text-ink focus:border-campus'
 
 export default function FaqFilters({ q, category, categories, onSearch, onFilter }) {
+  function search(event) {
+    event.preventDefault()
+    const form = new FormData(event.currentTarget)
+    onSearch(form.get('q').trim())
+  }
+
   return (
     <div className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
       <form
         className="grid items-end gap-3 md:grid-cols-[minmax(0,1.7fr)_auto_minmax(11rem,1fr)]"
-        onSubmit={(event) => {
-          event.preventDefault()
-          const term = new FormData(event.currentTarget).get('q').trim()
-          onSearch(term)
-        }}
+        onSubmit={search}
       >
         <div>
           <label

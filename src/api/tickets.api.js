@@ -21,11 +21,11 @@ export function getTicketDetails(ticketId, options) {
   return sessionRequest(`tickets/${ticketId}/`, options)
 }
 
-export function getTicketMessages({ ticketId, page }, options) {
+export function getTicketMessages(ticketId, { page, ...options }) {
   return sessionRequest(`tickets/${ticketId}/messages/?page=${page}`, options)
 }
 
-export function getTicketHistory({ ticketId, page }, options) {
+export function getTicketHistory(ticketId, { page, ...options }) {
   return sessionRequest(`tickets/${ticketId}/history/?page=${page}`, options)
 }
 
@@ -97,7 +97,7 @@ export function deleteSavedReply(id) {
 }
 
 export function downloadTicketAttachment(downloadUrl) {
-  // Only accept relative ticket API URLs returned by the backend.
+  // فقط مسیر نسبی پیوست‌های تیکت مجاز است.
   if (!downloadUrl.startsWith(API_BASE_PATH + 'tickets/')) throw new Error('Invalid download path')
   return sessionRequest(downloadUrl.slice(API_BASE_PATH.length), { responseType: 'blob' })
 }

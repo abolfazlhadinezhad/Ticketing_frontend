@@ -1,33 +1,36 @@
 import { ApiError, apiRequest } from './client.js'
 
-const listeners = new Set() // مجموعه ای از تابع ها که باید از تغییر وضعیت باخبر باشن
-let session = { status: 'loading', user: null, error: null } //اخرین وضعیت ورود کاربر
-let access
+let session = { status: 'loading', user: null, error: null }
+let notifyApp
+let accessToken
 let csrf
 let pendingRefresh
-let initialSession
 let sessionVersion = 0
 let cookieQueue = Promise.resolve()
-
-function updateSession(status, user = null, error = null) {
-  session = { status, user, error }
-  listeners.forEach((listener) => listener())
-}
 
 export function getSession() {
   return session
 }
 
-export function subscribeSession(listener) {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
+// تغییر نشست را فقط به ریشهٔ برنامه اطلاع می‌دهیم.
+export function connectSession(setSession) {
+  notifyApp = setSession
+  startSession()
+  return () => {
+    notifyApp = undefined
+  }
 }
 
-function clearSession(status = 'guest') {
+function updateSession(status, details = {}) {
+  session = { status, user: null, error: null, ...details }
+  notifyApp?.(session)
+}
+
+function clearSession(status = 'guest', details) {
   sessionVersion += 1
-  access = undefined
+  accessToken = undefined
   csrf = undefined
-  updateSession(status)
+  updateSession(status, details)
 }
 
 function saveSession(data) {
@@ -35,9 +38,9 @@ function saveSession(data) {
     clearSession('admin')
     return null
   }
-  access = data.access
+  accessToken = data.access
   if (data.csrf_token) csrf = data.csrf_token
-  updateSession('authenticated', data.user)
+  updateSession('authenticated', { user: data.user })
   return data.user
 }
 
@@ -45,7 +48,7 @@ function saveSession(data) {
 function withCookieLock(callback) {
   const locks = globalThis.navigator?.locks
   if (locks) return locks.request('ticketing-session', callback)
-  // بدون Web Locks فقط درخواست‌های همین تب در صف قرار می‌گیرند.
+  // اگر مرورگر قفل مشترک ندارد، فقط درخواست‌های همین برگه را در صف می‌گذاریم.
   const task = cookieQueue.then(callback)
   cookieQueue = task.catch(() => {})
   return task
@@ -57,22 +60,21 @@ export async function getCsrfToken() {
 }
 
 async function postWithCsrf(path, body, token) {
-  async function send() {
-    if (!csrf) csrf = await getCsrfToken()
-    return apiRequest(path, { method: 'POST', body, access: token, csrf })
-  }
-
+  if (!csrf) csrf = await getCsrfToken()
+  const options = { method: 'POST', body, access: token }
   try {
-    return await send()
+    return await apiRequest(path, { ...options, csrf })
   } catch (error) {
     if (error.code !== 'csrf_failed') throw error
     // اگر کوکی تغییر کرده، فقط یک بار با توکن جدید تلاش می‌کنیم.
     csrf = undefined
-    return send()
+    csrf = await getCsrfToken()
+    return apiRequest(path, { ...options, csrf })
   }
 }
 
-async function requestNewToken() {
+async function requestNewToken(version) {
+  if (version !== sessionVersion) return null
   try {
     const data = await postWithCsrf('auth/refresh/')
     return saveSession(data)
@@ -87,12 +89,8 @@ async function refreshSession() {
   // درخواست‌های هم‌زمان منتظر همان تمدید اول می‌مانند.
   if (pendingRefresh) return pendingRefresh
 
-  const requestVersion = sessionVersion
-  pendingRefresh = withCookieLock(() => {
-    if (requestVersion !== sessionVersion) return null
-    return requestNewToken()
-  })
-
+  const version = sessionVersion
+  pendingRefresh = withCookieLock(() => requestNewToken(version))
   try {
     return await pendingRefresh
   } finally {
@@ -100,11 +98,17 @@ async function refreshSession() {
   }
 }
 
-export function startSession({ retry = false } = {}) {
-  if (initialSession && !retry) return initialSession
+export async function startSession() {
+  if (pendingRefresh) return
+  if (session.status !== 'loading' && session.status !== 'unavailable') return
+
   updateSession('loading')
-  initialSession = refreshSession().catch((error) => updateSession('unavailable', null, error))
-  return initialSession
+
+  try {
+    await refreshSession()
+  } catch (error) {
+    updateSession('unavailable', { error })
+  }
 }
 
 export function signIn(credentials) {
@@ -118,26 +122,29 @@ export function signIn(credentials) {
 export function signOut() {
   return withCookieLock(async () => {
     await postWithCsrf('auth/logout/')
-    clearSession()
+    clearSession('guest', { signedOut: true })
   })
 }
 
 async function withAccessToken(request) {
   // درخواست قبلی نباید با حساب کاربر جدید تکرار شود.
   const requestVersion = sessionVersion
-  const requestToken = access
+  const requestToken = accessToken
   if (!requestToken) throw new ApiError(401, { code: 'not_authenticated' })
+
   try {
     return await request(requestToken)
   } catch (error) {
     if (requestVersion !== sessionVersion) throw error
     if (error.code === 'invalid_token') clearSession()
     if (error.code !== 'token_expired') throw error
+
     // ممکن است درخواست دیگری قبلاً توکن را تمدید کرده باشد.
-    if (access === requestToken) await refreshSession()
-    if (!access || requestVersion !== sessionVersion) throw error
-    return request(access)
+    if (accessToken === requestToken) await refreshSession()
+    if (!accessToken || requestVersion !== sessionVersion) throw error
   }
+
+  return request(accessToken)
 }
 
 export function sessionRequest(path, options) {
@@ -146,12 +153,14 @@ export function sessionRequest(path, options) {
 
 export function changePassword(credentials) {
   function submit(token) {
-    return withCookieLock(async () => {
-      if (token !== access) throw new ApiError(401, { code: 'token_expired' })
-      await postWithCsrf('auth/password/change/', credentials, token)
-      clearSession()
-    })
+    return withCookieLock(() => savePassword(credentials, token))
   }
 
   return withAccessToken(submit)
+}
+
+async function savePassword(credentials, token) {
+  if (token !== accessToken) throw new ApiError(401, { code: 'token_expired' })
+  await postWithCsrf('auth/password/change/', credentials, token)
+  clearSession('guest', { passwordChanged: true })
 }
