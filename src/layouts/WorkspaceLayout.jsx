@@ -39,6 +39,19 @@ function NavIcon({ name }) {
   )
 }
 
+function MenuLink({ to, icon, end, children }) {
+  return (
+    <NavLink
+      to={to}
+      end={end}
+      className="workspace-link"
+    >
+      <NavIcon name={icon} />
+      {children}
+    </NavLink>
+  )
+}
+
 function UnreadCount() {
   const [revision, setRevision] = useState(0)
   const notification = useApiQuery(getUnreadNotificationCount, null, {
@@ -133,54 +146,48 @@ export default function WorkspaceLayout() {
               <p>{role?.label}</p>
             </div>
           </div>
-          <NavLink
+          <MenuLink
             to="/app"
+            icon="overview"
             end
-            className="workspace-link"
           >
-            <NavIcon name="overview" />
             نمای کلی
-          </NavLink>
-          <NavLink
+          </MenuLink>
+          <MenuLink
             to="/app/notifications"
-            className="workspace-link"
+            icon="bell"
           >
-            <NavIcon name="bell" />
             اعلان‌ها <UnreadCount />
-          </NavLink>
+          </MenuLink>
           {user.role === 'SUPPORTER' && (
-            <NavLink
+            <MenuLink
               to="/app/saved-replies"
-              className="workspace-link"
+              icon="reply"
             >
-              <NavIcon name="reply" />
               پاسخ‌های آماده
-            </NavLink>
+            </MenuLink>
           )}
-          <NavLink
+          <MenuLink
             to="/app/tickets"
+            icon="tickets"
             end
-            className="workspace-link"
           >
-            <NavIcon name="tickets" />
             {user.role === 'STUDENT' ? 'تیکت‌های من' : 'صندوق تیکت‌ها'}
-          </NavLink>
+          </MenuLink>
           {user.capabilities.can_create_ticket && (
-            <NavLink
+            <MenuLink
               to="/app/tickets/new"
-              className="workspace-link"
+              icon="new"
             >
-              <NavIcon name="new" />
               ثبت تیکت جدید
-            </NavLink>
+            </MenuLink>
           )}
-          <NavLink
+          <MenuLink
             to="/app/profile/password"
-            className="workspace-link"
+            icon="lock"
           >
-            <NavIcon name="lock" />
             تغییر رمز عبور
-          </NavLink>
+          </MenuLink>
         </nav>
         <main
           id="main"

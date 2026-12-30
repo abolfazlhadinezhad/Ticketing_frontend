@@ -5,6 +5,7 @@ import { primaryButtonClass } from '../../components/ui/Button.jsx'
 import { fieldClass } from '../../components/ui/styles.js'
 import { useApiQuery } from '../../hooks/use-api-query.js'
 import { priorities, statuses } from './ticket-utils.js'
+import { optionLabels, buildTicketFilters, countExtraFilters } from './ticket-filters.js'
 import { TicketFeedback } from './TicketUi.jsx'
 
 const dateInputs = { date_from: 'از تاریخ', date_to: 'تا تاریخ' }
@@ -36,14 +37,6 @@ function SelectFilter({ title, name, values, params }) {
   )
 }
 
-const optionLabels = {
-  system_id: 'سامانه',
-  section_id: 'بخش',
-  subsection_id: 'زیربخش',
-  team_id: 'تیم پشتیبانی',
-  assignee_id: 'مسئول فردی',
-}
-
 function optionNames(items) {
   const names = {}
   for (const item of items) names[item.id] = item.name
@@ -56,9 +49,12 @@ export default function TicketFilters({ params, scope, role, onApply }) {
   const [invalidDatesFor, setInvalidDatesFor] = useState(null)
   const dateError = invalidDatesFor === params
   const options = useApiQuery(getTicketFilterOptions, null, { enabled: loadOptions })
-  const extraCount = Array.from(params.keys()).filter(
-    (key) => !['scope', 'page', 'q', 'status', 'priority'].includes(key),
-  ).length
+  const extraCount = countExtraFilters(params)
+
+  function toggleFilters() {
+    setLoadOptions(true)
+    setExpanded(!expanded)
+  }
 
   function applyFilters(event) {
     event.preventDefault()
@@ -71,16 +67,7 @@ export default function TicketFilters({ params, scope, role, onApply }) {
       return
     }
 
-    const next = new URLSearchParams({ scope })
-    for (const [key, value] of fields) {
-      if (value.trim()) next.set(key, value.trim())
-    }
-    // تا وقتی گزینه‌ها نرسیده‌اند، فیلترهای موجود در آدرس را نگه می‌داریم.
-    if (!options.data) {
-      for (const key of Object.keys(optionLabels)) {
-        if (params.has(key)) next.set(key, params.get(key))
-      }
-    }
+    const next = buildTicketFilters(scope, fields, params)
     setInvalidDatesFor(null)
     setExpanded(false)
     onApply(next)
@@ -121,10 +108,7 @@ export default function TicketFilters({ params, scope, role, onApply }) {
         aria-controls="extra-filters"
         aria-expanded={expanded}
         className="filter-toggle"
-        onClick={() => {
-          setLoadOptions(true)
-          setExpanded(!expanded)
-        }}
+        onClick={toggleFilters}
       >
         فیلترهای بیشتر {extraCount > 0 && '(' + extraCount.toLocaleString('fa-IR') + ')'}{' '}
         <span aria-hidden="true">{expanded ? '−' : '+'}</span>

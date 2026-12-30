@@ -28,13 +28,13 @@ export function useApiQuery(request, params = null, options = {}) {
     setAttempt((previous) => previous + 1)
   }
 
+  const loading = { status: 'loading', data: null, error: null, retry }
+  if (!enabled || !result) return loading
+
   // هنگام تازه‌سازی، فقط نتیجهٔ همان درخواست و همان کاربر را نگه می‌داریم.
-  const sameRequest =
-    result?.request === request && result.params === params && result.page === page
-  const sameUser = result?.viewer === viewer && result?.signedIn === signedIn
-  if (!enabled || !sameRequest || !sameUser || result.attempt !== attempt) {
-    return { status: 'loading', data: null, error: null, retry }
-  }
+  if (result.request !== request || result.params !== params) return loading
+  if (result.page !== page || result.attempt !== attempt) return loading
+  if (result.viewer !== viewer || result.signedIn !== signedIn) return loading
 
   if (result.error) return { status: 'error', data: null, error: result.error, retry }
   return { status: 'ready', data: result.data, error: null, retry }

@@ -5,11 +5,9 @@ import { useApiQuery } from '../../hooks/use-api-query.js'
 import { getFaqPost, getFaqAnswers, getMyFaqAnswers } from '../../api/faq.api.js'
 
 import { useSession } from '../../features/auth/use-session.js'
-import AnswerCard from '../../features/faq/AnswerCard.jsx'
+import { PublishedAnswers, UnpublishedAnswers } from '../../features/faq/AnswerLists.jsx'
 import AnswerForm from '../../features/faq/AnswerForm.jsx'
 import FaqFeedback from '../../features/faq/FaqFeedback.jsx'
-import Pagination from '../../components/common/Pagination.jsx'
-import VoteButton from '../../features/faq/VoteButton.jsx'
 import { faqPath } from '../../features/faq/faq-utils.js'
 
 const dateFormat = new Intl.DateTimeFormat('fa-IR', { dateStyle: 'long' })
@@ -44,45 +42,6 @@ function Question({ post }) {
   )
 }
 
-function UnpublishedAnswers({ query, page, onPageChange }) {
-  if (query.status === 'ready' && !query.data.count) return null
-  return (
-    <section
-      aria-labelledby="own-answers"
-      className="space-y-3 rounded-2xl border border-line bg-campus/5 p-4 sm:p-6"
-    >
-      <h2
-        id="own-answers"
-        className="text-xl font-bold"
-      >
-        پاسخ‌های منتشرنشدهٔ شما
-      </h2>
-      {query.status !== 'ready' ? (
-        <FaqFeedback query={query} />
-      ) : (
-        <>
-          <ul className="space-y-3">
-            {query.data.results.map((answer) => (
-              <li key={answer.id}>
-                <AnswerCard
-                  answer={answer}
-                  privateAnswer
-                />
-              </li>
-            ))}
-          </ul>
-          <Pagination
-            data={query.data}
-            page={page}
-            onChange={onPageChange}
-            label="صفحه‌بندی پاسخ‌های شما"
-          />
-        </>
-      )}
-    </section>
-  )
-}
-
 function Detail({ slug }) {
   const { status, user } = useSession()
   const signedIn = status === 'authenticated'
@@ -94,11 +53,12 @@ function Detail({ slug }) {
   const sessionQuery = { signedIn, revision, viewer: user?.id }
   const post = useApiQuery(getFaqPost, slug, { revision })
   const answers = useApiQuery(getFaqAnswers, slug, { ...sessionQuery, page })
-  const own = useApiQuery(getMyFaqAnswers, slug, {
+  const unpublished = useApiQuery(getMyFaqAnswers, slug, {
     ...sessionQuery,
     page: privatePage,
     enabled: canAnswer,
   })
+
   function reload() {
     setRevision((value) => value + 1)
   }
@@ -131,65 +91,26 @@ function Detail({ slug }) {
       ) : (
         <>
           <Question post={post.data} />
-          <section
-            aria-labelledby="answers-title"
-            className="space-y-4 pt-4"
-          >
-            <h2
-              id="answers-title"
-              className="text-2xl font-bold"
-            >
-              پاسخ‌ها
-            </h2>
-            {answers.status !== 'ready' && (
-              <FaqFeedback
-                query={answers}
-                loading="در حال دریافت پاسخ‌ها…"
+          <PublishedAnswers
+            query={answers}
+            page={page}
+            onPageChange={setPage}
+            onVoted={reload}
+          />
+          {canAnswer && (
+            <>
+              <UnpublishedAnswers
+                query={unpublished}
+                page={privatePage}
+                onPageChange={setPrivatePage}
               />
-            )}
-            {answers.data?.results.length === 0 && (
-              <p className="rounded-xl border border-line bg-surface px-5 py-4 text-muted">
-                هنوز پاسخی منتشر نشده است.
-              </p>
-            )}
-            {answers.data?.results.length > 0 && (
-              <ol className="space-y-4">
-                {answers.data.results.map((answer) => (
-                  <li key={answer.id}>
-                    <AnswerCard answer={answer}>
-                      <VoteButton
-                        key={user?.id}
-                        answer={answer}
-                        signedIn={signedIn}
-                        checkingSession={status === 'loading'}
-                        onVoted={reload}
-                      />
-                    </AnswerCard>
-                  </li>
-                ))}
-              </ol>
-            )}
-            <Pagination
-              data={answers.data}
-              page={page}
-              onChange={setPage}
-              label="صفحه‌بندی پاسخ‌ها"
-            />
-          </section>
-          {canAnswer && (
-            <UnpublishedAnswers
-              query={own}
-              page={privatePage}
-              onPageChange={setPrivatePage}
-            />
-          )}
-          {canAnswer && (
-            <AnswerForm
-              key={user.id}
-              slug={slug}
-              student={student}
-              onPosted={afterPosting}
-            />
+              <AnswerForm
+                key={user.id}
+                slug={slug}
+                student={student}
+                onPosted={afterPosting}
+              />
+            </>
           )}
           {status === 'guest' && (
             <aside className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-5">

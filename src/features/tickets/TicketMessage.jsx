@@ -49,9 +49,12 @@ function DownloadAttachment({ file }) {
 }
 
 export default function TicketMessage({ message, userId }) {
+  const isMine = message.author.id === userId
+
   return (
     <li
       data-message-id={message.id}
+      data-incoming={!isMine}
       data-author={message.author_kind}
       className="message-bubble space-y-2"
     >
@@ -78,7 +81,7 @@ export default function TicketMessage({ message, userId }) {
           ))}
         </ul>
       )}
-      {message.author.id === userId && (
+      {isMine && (
         <p className="text-xs text-muted">
           {message.read_at
             ? 'مشاهده شد · ' + dateFormat.format(new Date(message.read_at))

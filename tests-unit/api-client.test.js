@@ -28,3 +28,36 @@ test('handles empty success and structured validation errors', async (t) => {
     code: 'validation_error', fields: { student_id: [{ code: 'invalid' }] },
   })
 })
+
+test('uploads report progress and preserve server errors and retry delays', async (t) => {
+  const original = globalThis.XMLHttpRequest
+  t.after(() => {
+    if (original) globalThis.XMLHttpRequest = original
+    else delete globalThis.XMLHttpRequest
+  })
+
+  const progress = []
+  globalThis.XMLHttpRequest = class {
+    upload = {}
+    open() {}
+    setRequestHeader() {}
+    getResponseHeader(name) {
+      return name === 'Retry-After' ? '30' : null
+    }
+    send() {
+      this.upload.onprogress({ lengthComputable: true, loaded: 1, total: 4 })
+      this.status = 429
+      this.response = { code: 'rate_limited' }
+      this.onload()
+      this.onloadend()
+    }
+  }
+
+  const upload = apiRequest('tickets/', {
+    method: 'POST',
+    body: new globalThis.FormData(),
+    onUploadProgress: (value) => progress.push(value),
+  })
+  await assert.rejects(upload, { status: 429, code: 'rate_limited', retryAfter: '30' })
+  assert.deepEqual(progress, [25])
+})

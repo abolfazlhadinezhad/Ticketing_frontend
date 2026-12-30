@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { URLSearchParams } from 'node:url'
+import { buildTicketFilters, countExtraFilters } from '../src/features/tickets/ticket-filters.js'
 import { initialRoute, routePayload, updateRoute } from '../src/features/tickets/route-options.js'
 import { findInvalidFile } from '../src/utils/files.js'
 
@@ -48,4 +50,34 @@ test('attachments accept uppercase extensions and the exact size limit for each 
   ]) {
     assert.equal(findInvalidFile([...files, invalid], limits), invalid)
   }
+})
+
+test('search preserves unloaded destination filters and resets pagination', () => {
+  const previous = new URLSearchParams('scope=team&page=4&system_id=portal&section_id=access')
+  const fields = new globalThis.FormData()
+  fields.set('q', '  login  ')
+  fields.set('priority', 'HIGH')
+  fields.set('status', '')
+
+  const filters = buildTicketFilters('team', fields, previous)
+  assert.deepEqual(Object.fromEntries(filters), {
+    scope: 'team',
+    q: 'login',
+    priority: 'HIGH',
+    system_id: 'portal',
+    section_id: 'access',
+  })
+  assert.equal(countExtraFilters(filters), 2)
+  assert.equal(previous.get('page'), '4')
+})
+
+test('clearing a visible filter removes its previous value', () => {
+  const previous = new URLSearchParams('team_id=old&assignee_id=person')
+  const fields = new globalThis.FormData()
+  fields.set('team_id', 'new')
+  fields.set('assignee_id', '')
+  const filters = buildTicketFilters('queue', fields, previous)
+  assert.equal(filters.get('team_id'), 'new')
+  assert.equal(filters.has('assignee_id'), false)
+  assert.equal(countExtraFilters(filters), 1)
 })

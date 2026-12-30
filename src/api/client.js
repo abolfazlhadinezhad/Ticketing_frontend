@@ -55,8 +55,11 @@ async function readResponse(response, responseType) {
     payload = await response.json().catch(() => null)
   }
 
-  if (!response.ok)
-    throw new ApiError(response.status, payload, response.headers.get('Retry-After'))
+  return checkResponse(response.status, payload, response.headers.get('Retry-After'))
+}
+
+function checkResponse(status, payload, retryAfter) {
+  if (status < 200 || status >= 300) throw new ApiError(status, payload, retryAfter)
   if (payload === null) throw new ApiError(502, { code: 'unexpected_response' })
   return payload
 }
@@ -91,32 +94,38 @@ function uploadRequest(url, { method, headers, body, signal, onUploadProgress })
       reject(signal.reason)
       return
     }
+
     const request = new XMLHttpRequest()
     request.open(method, url)
     request.responseType = 'json'
     request.timeout = 90_000
-    for (const [name, value] of Object.entries(headers)) request.setRequestHeader(name, value)
-    request.upload.onprogress = (event) => {
-      if (event.lengthComputable) onUploadProgress(Math.round((event.loaded / event.total) * 100))
+    for (const [name, value] of Object.entries(headers)) {
+      request.setRequestHeader(name, value)
     }
+
+    request.upload.onprogress = (event) => {
+      if (!event.lengthComputable) return
+      const percent = Math.round((event.loaded / event.total) * 100)
+      onUploadProgress(percent)
+    }
+
     const abort = () => request.abort()
     signal?.addEventListener('abort', abort, { once: true })
     request.onloadend = () => signal?.removeEventListener('abort', abort)
     request.onabort = () => reject(new DOMException('Request aborted.', 'AbortError'))
+
     function networkError() {
       reject(new ApiError(0, { code: 'network_error' }))
     }
     request.onerror = networkError
     request.ontimeout = networkError
+
     request.onload = () => {
-      if (request.status < 200 || request.status >= 300) {
-        reject(
-          new ApiError(request.status, request.response, request.getResponseHeader('Retry-After')),
-        )
-      } else if (request.response === null) {
-        reject(new ApiError(502, { code: 'unexpected_response' }))
-      } else {
-        resolve(request.response)
+      try {
+        const retryAfter = request.getResponseHeader('Retry-After')
+        resolve(checkResponse(request.status, request.response, retryAfter))
+      } catch (error) {
+        reject(error)
       }
     }
     request.send(body)

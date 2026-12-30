@@ -12,20 +12,22 @@ import {
 
 import Button from '../../components/ui/Button.jsx'
 import StatusMessage from '../../components/ui/StatusMessage.jsx'
-import { initialRoute, routePayload, updateRoute, useRouteOptions } from './route-options.js'
 import { priorities, statuses, ticketError } from './ticket-utils.js'
 import { cardClass, fieldClass } from '../../components/ui/styles.js'
-import RouteFields from './RouteFields.jsx'
+import TransferForm from './TransferForm.jsx'
 import { TicketFeedback } from './TicketUi.jsx'
 
-function SelectAction({ title, options, initial, submit, busy, onSubmit }) {
+function SelectAction({ title, options, initial, submitLabel, busy, onSubmit }) {
+  function submit(event) {
+    event.preventDefault()
+    const fields = new FormData(event.currentTarget)
+    onSubmit(fields.get('selection'))
+  }
+
   return (
     <form
       className="flex flex-wrap items-end gap-2"
-      onSubmit={(event) => {
-        event.preventDefault()
-        onSubmit(new FormData(event.currentTarget).get('selection'))
-      }}
+      onSubmit={submit}
     >
       <label className="min-w-36 flex-1 space-y-2 text-sm font-bold">
         <span>{title}</span>
@@ -49,47 +51,7 @@ function SelectAction({ title, options, initial, submit, busy, onSubmit }) {
         type="submit"
         busy={busy}
       >
-        {submit}
-      </Button>
-    </form>
-  )
-}
-
-function TransferForm({ busy, send }) {
-  const [route, setRoute] = useState(initialRoute)
-  const [reason, setReason] = useState('')
-  const options = useRouteOptions(route)
-  return (
-    <form
-      className="space-y-4 rounded-xl border border-line p-4"
-      onSubmit={(event) => {
-        event.preventDefault()
-        send({ ...routePayload(route), reason: reason.trim() })
-      }}
-    >
-      <h3 className="font-bold">انتقال تیکت</h3>
-      <RouteFields
-        route={route}
-        options={options}
-        onChange={(key, value) => setRoute(updateRoute(route, key, value))}
-      />
-      <label className="block space-y-2 text-sm font-bold">
-        <span>دلیل انتقال</span>
-        <textarea
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
-          required
-          rows={3}
-          maxLength={500}
-          className={fieldClass}
-        />
-      </label>
-      <Button
-        type="submit"
-        disabled={!route.section_id || !reason.trim()}
-        busy={busy}
-      >
-        انتقال به مقصد
+        {submitLabel}
       </Button>
     </form>
   )
@@ -106,7 +68,7 @@ function AssignForm({ ticket, busy, submit }) {
       options={people}
       initial={ticket.assignee?.id || ''}
       busy={busy}
-      submit="ذخیرهٔ تخصیص"
+      submitLabel="ذخیرهٔ تخصیص"
       onSubmit={submit}
     />
   )
@@ -122,14 +84,15 @@ export default function TicketActions({ ticket, onChange }) {
   const hasActions = actions.some((action) => action !== 'REPLY' && action !== 'FEEDBACK')
   if (!hasActions) return null
 
-  async function run(request, successMessage) {
+  async function run(request, body, successMessage) {
     if (busy) return
     setBusy(true)
     setError('')
     try {
-      await request()
+      await request(ticket.id, body)
       setConfirmClose(false)
       if (successMessage) onChange(successMessage)
+      return true
     } catch (requestError) {
       setError(ticketError(requestError))
     } finally {
@@ -139,27 +102,25 @@ export default function TicketActions({ ticket, onChange }) {
 
   function changeStatus(status) {
     if (!status) return
-    run(() => changeTicketStatus(ticket.id, { status }), 'وضعیت تغییر کرد.')
+    run(changeTicketStatus, { status }, 'وضعیت تغییر کرد.')
   }
 
   function changePriority(priority) {
-    run(() => changeTicketPriority(ticket.id, { priority }), 'اولویت تغییر کرد.')
+    run(changeTicketPriority, { priority }, 'اولویت تغییر کرد.')
   }
 
   function assign(personId) {
     const body = { assignee_id: personId || null }
-    run(() => assignTicket(ticket.id, body), 'تخصیص ذخیره شد.')
+    run(assignTicket, body, 'تخصیص ذخیره شد.')
   }
 
   function closeTicket() {
-    run(() => changeTicketStatus(ticket.id, { status: 'CLOSED' }), 'تیکت بسته شد.')
+    run(changeTicketStatus, { status: 'CLOSED' }, 'تیکت بسته شد.')
   }
 
-  function transfer(data) {
-    run(async () => {
-      await transferTicket(ticket.id, data)
-      navigate('/app/tickets', { state: { notice: 'تیکت به مقصد جدید منتقل شد.' } })
-    })
+  async function transfer(data) {
+    const transferred = await run(transferTicket, data)
+    if (transferred) navigate('/app/tickets', { state: { notice: 'تیکت به مقصد جدید منتقل شد.' } })
   }
 
   const allowedStatuses = { '': 'انتخاب کنید' }
@@ -183,7 +144,7 @@ export default function TicketActions({ ticket, onChange }) {
           options={priorities}
           initial={ticket.priority}
           busy={busy}
-          submit="ذخیرهٔ اولویت"
+          submitLabel="ذخیرهٔ اولویت"
           onSubmit={changePriority}
         />
       )}
@@ -194,7 +155,7 @@ export default function TicketActions({ ticket, onChange }) {
           options={allowedStatuses}
           initial=""
           busy={busy}
-          submit="ذخیرهٔ وضعیت"
+          submitLabel="ذخیرهٔ وضعیت"
           onSubmit={changeStatus}
         />
       )}
