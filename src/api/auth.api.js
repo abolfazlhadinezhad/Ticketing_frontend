@@ -44,14 +44,18 @@ function saveSession(data) {
   return data.user
 }
 
-// ورود، خروج و تمدید نشست یک کوکی مشترک دارند و باید به ترتیب انجام شوند.
-function withCookieLock(callback) {
+// ورود، خروج، تمدید نشست و تغییر رمز نباید هم‌زمان کوکی را تغییر دهند.
+function withCookieLock(action) {
   const locks = globalThis.navigator?.locks
-  if (locks) return locks.request('ticketing-session', callback)
-  // اگر مرورگر قفل مشترک ندارد، فقط درخواست‌های همین برگه را در صف می‌گذاریم.
-  const task = cookieQueue.then(callback)
-  cookieQueue = task.catch(() => {})
-  return task
+  if (locks) {
+    // این قفل بین همهٔ برگه‌های سایت مشترک است.
+    return locks.request('ticketing-session', action)
+  }
+
+  // در مرورگرهای قدیمی فقط می‌توانیم کارهای همین برگه را به ترتیب انجام دهیم.
+  // چه کار قبلی موفق شود چه شکست بخورد، نوبت کار بعدی می‌رسد.
+  cookieQueue = cookieQueue.then(action, action)
+  return cookieQueue
 }
 
 export async function getCsrfToken() {
@@ -77,6 +81,13 @@ async function requestNewToken(version) {
   if (version !== sessionVersion) return null
   try {
     const data = await postWithCsrf('auth/refresh/')
+
+    // ممکن است کاربر در برگهٔ دیگری وارد حساب دیگری شده باشد.
+    if (session.user && session.user.id !== data.user.id) {
+      clearSession(data.user.role === 'ADMIN' ? 'admin' : 'guest')
+      return null
+    }
+
     return saveSession(data)
   } catch (error) {
     if (error.code !== 'invalid_refresh') throw error
@@ -126,29 +137,42 @@ export function signOut() {
   })
 }
 
-async function withAccessToken(request) {
-  // درخواست قبلی نباید با حساب کاربر جدید تکرار شود.
-  const requestVersion = sessionVersion
-  const requestToken = accessToken
-  if (!requestToken) throw new ApiError(401, { code: 'not_authenticated' })
+// درخواست را فقط در صورت انقضای توکن و فقط یک بار تکرار می‌کنیم.
+async function withAccessToken(send) {
+  if (!accessToken) throw new ApiError(401, { code: 'not_authenticated' })
 
+  const version = sessionVersion
+  const token = accessToken
   try {
-    return await request(requestToken)
+    return await send(token)
   } catch (error) {
-    if (requestVersion !== sessionVersion) throw error
-    if (error.code === 'invalid_token') clearSession()
-    if (error.code !== 'token_expired') throw error
+    // خطای درخواست قدیمی نباید کاربر جدید را از حسابش خارج کند.
+    if (version !== sessionVersion) throw error
+    await refreshExpiredToken(error, token)
 
-    // ممکن است درخواست دیگری قبلاً توکن را تمدید کرده باشد.
-    if (accessToken === requestToken) await refreshSession()
-    if (!accessToken || requestVersion !== sessionVersion) throw error
+    // در زمان انتظار ممکن است کاربر از حساب خارج شده باشد.
+    if (version !== sessionVersion || !accessToken) throw error
+    return send(accessToken)
   }
+}
 
-  return request(accessToken)
+async function refreshExpiredToken(error, token) {
+  if (error.code === 'invalid_token') {
+    clearSession()
+    throw error
+  }
+  if (error.code !== 'token_expired') throw error
+
+  // اگر درخواست دیگری توکن را تمدید کرده باشد، همان توکن تازه کافی است.
+  if (token === accessToken) await refreshSession()
 }
 
 export function sessionRequest(path, options) {
-  return withAccessToken((token) => apiRequest(path, { ...options, access: token }))
+  function send(token) {
+    return apiRequest(path, { ...options, access: token })
+  }
+
+  return withAccessToken(send)
 }
 
 export function changePassword(credentials) {
@@ -160,7 +184,9 @@ export function changePassword(credentials) {
 }
 
 async function savePassword(credentials, token) {
+  // ممکن است توکن در فاصلهٔ انتظار برای قفل عوض شده باشد.
   if (token !== accessToken) throw new ApiError(401, { code: 'token_expired' })
+
   await postWithCsrf('auth/password/change/', credentials, token)
   clearSession('guest', { passwordChanged: true })
 }
